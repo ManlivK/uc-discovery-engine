@@ -21,6 +21,7 @@ from engine.ledger import ledger_df, ledger_notes
 def build(con: duckdb.DuckDBPyConnection) -> str:
     L = ["# AI Evidence Log: UC Repeat-Booking Discovery Engine\n",
          "_Generated from the engine database. Customer text appears only in redacted form._\n"]
+    L.append(brief_markdown(con))
     L.append(key_figures_markdown(con))
     L.append(actions_markdown(con))
 
@@ -29,6 +30,10 @@ def build(con: duckdb.DuckDBPyConnection) -> str:
     cols = [c for c in ["source", "method", "earliest", "latest", "items_stored", "label_eligible", "after_dedupe",
                         "after_relevance", "dropped_irrelevant", "dropped_non_india", "speaker_customer",
                         "label_sample", "labelled", "label_model"] if c in led.columns]
+    led = led.copy()
+    for c in ("earliest", "latest"):
+        if c in led.columns:
+            led[c] = led[c].astype(str).str[:10]
     L.append(led[cols].to_markdown(index=False))
     for src, note in ledger_notes(con):
         L.append(f"\n- **{src}**: {note}")
@@ -59,7 +64,7 @@ def build(con: duckdb.DuckDBPyConnection) -> str:
                           FROM corrections_log ORDER BY created_at""").df()
     L.append(f"{len(corr)} corrections in total (the app's ‘How we know it's right’ page shows the same count).\n")
     for r in corr.itertuples():
-        L.append(f"- **{r.date} · {r.category}** (`{r.target_id}`)  \n  AI/pipeline output: {r.ai_output}  \n"
+        L.append(f"- **{str(r.date)[:10]} · {r.category}** (`{r.target_id}`)  \n  AI/pipeline output: {r.ai_output}  \n"
                  f"  Change: {r.human_change}  \n  Impact: {r.impact}")
     from engine.validation import agreement, agreement_markdown, consistency_markdown
 
@@ -114,7 +119,7 @@ def limitations_markdown(con: duckdb.DuckDBPyConnection) -> str:
                  "are indicative.")
     if "N4" in nodes:
         L.append(f"- **N4 (recognising the need and its timing)** has the highest leverage weight but only "
-                 f"{nodes['N4']['ALL']['k']} supporting items: public text barely shows it (interviews needed).")
+                 f"{nodes['N4']['ALL']['k']} supporting items: public text barely shows it (primary research needed).")
     L.append("- **Segments:** city tier, household type and acquisition channel are unknown for most items.")
     L.append(f"- **Golden set:** {golden} of 20 items owner-labelled; agreement statistics on n <= 20 are indicative.")
     L.append("- **Weights are assumptions:** metric leverage and score weights are owner-approved starting points "
@@ -137,8 +142,13 @@ def to_docx(md: str, path) -> None:
     while i < len(lines):
         ln = lines[i]
         if ln.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[-| :]+\|$", lines[i + 1].strip()):
-            rows = [ln] + [x for x in lines[i + 2:] if x.startswith("|")]
-            i += 1 + len(rows)
+            body = []
+            for x in lines[i + 2:]:                 # only this table's own consecutive rows
+                if not x.startswith("|"):
+                    break
+                body.append(x)
+            rows = [ln] + body
+            i += 2 + len(body)
             cells = [[plain(c.strip()) for c in r.strip().strip("|").split("|")] for r in rows]
             t = doc.add_table(rows=len(cells), cols=len(cells[0]))
             t.style = "Table Grid"
@@ -352,6 +362,84 @@ def actions_markdown(con: duckdb.DuckDBPyConnection) -> str:
         tag = "not ranked (needs price or pay changes)" if flagged else f"rank {rank}"
         share = "under 0.1%" if 0 < reach < 0.0005 else (f"{reach:.1%}" if reach < 0.1 else f"{reach:.0%}")
         L.append(f"- {name} ({share}; {tag}): {action(lever)}")
+    return "\n".join(L) + "\n"
+
+
+
+# ----------------------------------------------------------------------------- one-page answer to the brief
+
+
+def brief_markdown(con: duckdb.DuckDBPyConnection) -> str:
+    """'How this log answers the brief': volumes, golden set and three corrections that mattered (no LLM)."""
+    import yaml
+
+    from engine.label import CODEBOOK_PATH
+    from engine.validation import agreement
+
+    vol = con.execute("""SELECT source, COUNT(*),
+                           SUM(CASE WHEN relevant AND drop_reason IS NULL AND speaker = 'customer'
+                                    AND label_sample IS NOT NULL THEN 1 ELSE 0 END),
+                           SUM(CASE WHEN relevant AND drop_reason IS NULL AND speaker = 'customer'
+                                    AND label_sample IS NOT NULL AND period = 'current' THEN 1 ELSE 0 END)
+                         FROM items WHERE source <> 'company_report' GROUP BY 1 ORDER BY 2 DESC""").fetchall()
+    names = {"play": "Google Play", "appstore": "App Store", "youtube": "YouTube", "reddit": "Reddit",
+             "trustpilot": "Trustpilot"}
+    tc, tr, ta = (sum(v[i] for v in vol) for i in (1, 2, 3))
+    fields = yaml.safe_load(CODEBOOK_PATH.read_text(encoding="utf-8"))["display"]["fields"]
+    ag = agreement(con)
+    shares = {f: r.get("agreement", r.get("exact_agreement")) for f, r in ag["fields"].items()}
+    k = n = 0
+    for r in ag["fields"].values():
+        n += r["n"]
+        k += round(r.get("agreement", r.get("exact_agreement")) * r["n"])
+    best = sorted(shares, key=shares.get, reverse=True)[:2]
+    worst = min(shares, key=shares.get)
+    short = {"is_redo_or_warranty_or_followup": "redo flag", "service_category": "service"}
+    plain = lambda f: short.get(f) or fields.get(f, {}).get("display_name", f).rstrip("?").lower()  # noqa: E731
+    n_fail = len(failures_df(con))
+    q = dict((t, (full, bal)) for t, full, bal in con.execute(
+        "SELECT theme_id, reach_sqrt_full, reach_balanced FROM opportunities WHERE theme_id IN ('v3:A01', 'v3:C00')"
+    ).fetchall())
+    audit = con.execute("SELECT value_json FROM source_meta WHERE source = 'audit' AND key = 'creator_and_promo'").fetchone()
+    creators = json.loads(audit[0])["creator_in_analysis"] if audit else 0
+
+    L = ["## How this log answers the brief\n",
+         "### Sources and volume\n",
+         f"{tc:,} public reviews and comments from India were collected; {tr:,} were read in detail by the AI and "
+         f"{ta:,} fall inside each source's analysis time window and make up the analysis. Most of the drop is short "
+         "reviews (under 8 words), which count only for the star mix.\n",
+         "| Source | Collected | Read in detail by the AI | In the analysis |", "|---|---|---|---|"]
+    L += [f"| {names.get(src, src)} | {c:,} | {r:,} | {a:,} |" for src, c, r, a in vol]
+    L += [f"| **Total** | **{tc:,}** | **{tr:,}** | **{ta:,}** |", "",
+          "### Golden set\n",
+          f"A person labelled {ag['n_items']} items by hand, blind to the AI's labels. The AI gave the same answer on "
+          f"{k / n:.0%} of field decisions ({k} of {n}). Strongest: {plain(best[0])} {shares[best[0]]:.0%} and "
+          f"{plain(best[1])} {shares[best[1]]:.0%}; weakest: {plain(worst)} {shares[worst]:.0%} (the whole list of "
+          f"reasons had to match). {n_fail} recorded failures are listed in section 6b.\n",
+          "### Three corrections that mattered\n"]
+    a01, c00 = q.get("v3:A01", (0, 0)), q.get("v3:C00", (0, 0))
+    L += [
+        "1. **Themes grouped by language instead of meaning.**  \n"
+        "   *What the AI did:* the first clustering ran on the customers' own words, so romanized Hinglish reviews "
+        "clustered together whatever their reason (one 'cancellations' theme was mostly unrelated Hinglish "
+        "complaints).  \n"
+        "   *What I changed:* re-clustered every pass on each review's English labelling explanation; verbatim quotes "
+        "are still used for names and citations.  \n"
+        "   *Why it mattered:* themes now group reasons, not languages, so theme sizes and rankings are meaningful.",
+        "2. **Our own search queries inflated topics.**  \n"
+        "   *What the AI did:* YouTube comments found by topic searches (e.g. 'water purifier review', 'AC cleaning at "
+        "home') naturally talk about that topic, inflating its share.  \n"
+        "   *What I changed:* items collected by a query aimed at a theme's own topic are excluded from that theme's "
+        f"reach: water purifier {a01[0]:.1%} → {a01[1]:.1%}, DIY AC cleaning {c00[0]:.1%} → {c00[1]:.1%}.  \n"
+        "   *Why it mattered:* without it, two search-driven themes would have looked like major reasons for not "
+        "coming back.",
+        f"3. **{creators} YouTube creator replies counted as customers.**  \n"
+        "   *What the AI did:* replies written by the video's own channel were classified as customer voice.  \n"
+        "   *What I changed:* detected them by matching each comment's hashed author to the video's channel, excluded "
+        "them, and re-ran all statistics and rankings (no new AI calls).  \n"
+        "   *Why it mattered:* a creator answering on their own video is not an independent customer; shares moved by "
+        "at most 0.14 points and no top-3 changed, but the base is now clean.",
+        ""]
     return "\n".join(L) + "\n"
 
 

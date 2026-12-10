@@ -124,3 +124,16 @@ def test_none_and_empty_are_the_same_in_multi_fields():
     b = [{**a[0], "alternatives_mentioned": ["none"]}]
     r = va.compare_runs(a, b)
     assert r["fields"]["alternatives_mentioned"]["stable"] == 1 and r["fields"]["alternatives_mentioned"]["mean_jaccard"] == 1
+
+
+def test_evidence_log_docx_keeps_text_between_tables(tmp_path):
+    from engine.evidence_log import to_docx
+    md = "\n".join(["| a | b |", "|---|---|", "| 1 | 2 |", "", "Line after table one.", "",
+                     "| c | d |", "|---|---|", "| 3 | 4 |", "| 5 | 6 |", "", "Line after table two.", ""])
+    p = tmp_path / "y.docx"
+    to_docx(md, p)
+    from docx import Document
+    d = Document(str(p))
+    texts = [para.text for para in d.paragraphs]
+    assert "Line after table one." in texts and "Line after table two." in texts
+    assert len(d.tables) == 2 and len(d.tables[0].rows) == 2 and len(d.tables[1].rows) == 3

@@ -2,6 +2,41 @@
 
 _Generated from the engine database. Customer text appears only in redacted form._
 
+## How this log answers the brief
+
+### Sources and volume
+
+21,313 public reviews and comments from India were collected; 3,807 were read in detail by the AI and 3,653 fall inside each source's analysis time window and make up the analysis. Most of the drop is short reviews (under 8 words), which count only for the star mix.
+
+| Source | Collected | Read in detail by the AI | In the analysis |
+|---|---|---|---|
+| Google Play | 16,244 | 2,500 | 2,500 |
+| YouTube | 4,391 | 806 | 758 |
+| App Store | 599 | 429 | 339 |
+| Reddit | 64 | 58 | 42 |
+| Trustpilot | 15 | 14 | 14 |
+| **Total** | **21,313** | **3,807** | **3,653** |
+
+### Golden set
+
+A person labelled 20 items by hand, blind to the AI's labels. The AI gave the same answer on 73% of field decisions (131 of 180). Strongest: service 90% and redo flag 90%; weakest: reasons for not coming back 45% (the whole list of reasons had to match). 18 recorded failures are listed in section 6b.
+
+### Three corrections that mattered
+
+1. **Themes grouped by language instead of meaning.**  
+   *What the AI did:* the first clustering ran on the customers' own words, so romanized Hinglish reviews clustered together whatever their reason (one 'cancellations' theme was mostly unrelated Hinglish complaints).  
+   *What I changed:* re-clustered every pass on each review's English labelling explanation; verbatim quotes are still used for names and citations.  
+   *Why it mattered:* themes now group reasons, not languages, so theme sizes and rankings are meaningful.
+2. **Our own search queries inflated topics.**  
+   *What the AI did:* YouTube comments found by topic searches (e.g. 'water purifier review', 'AC cleaning at home') naturally talk about that topic, inflating its share.  
+   *What I changed:* items collected by a query aimed at a theme's own topic are excluded from that theme's reach: water purifier 11.2% → 3.1%, DIY AC cleaning 6.9% → 0.9%.  
+   *Why it mattered:* without it, two search-driven themes would have looked like major reasons for not coming back.
+3. **96 YouTube creator replies counted as customers.**  
+   *What the AI did:* replies written by the video's own channel were classified as customer voice.  
+   *What I changed:* detected them by matching each comment's hashed author to the video's channel, excluded them, and re-ran all statistics and rankings (no new AI calls).  
+   *Why it mattered:* a creator answering on their own video is not an independent customer; shares moved by at most 0.14 points and no top-3 changed, but the base is now clean.
+
+
 ## Key figures (as shown in the app)
 
 - **Reviews in the analysis:** 3,653 (of 3,807 read in detail by the AI; the rest fall outside each source's analysis time window).
@@ -54,18 +89,18 @@ Share = share of reviews giving a reason (bias-adjusted). Themes whose real fix 
 
 ## 1. Sources & volume
 
-| source         | method                                                                    | earliest            | latest              |   items_stored |   label_eligible |   after_dedupe |   after_relevance |   dropped_irrelevant |   dropped_non_india |   speaker_customer |   label_sample |   labelled | label_model       |
-|:---------------|:--------------------------------------------------------------------------|:--------------------|:--------------------|---------------:|-----------------:|---------------:|------------------:|---------------------:|--------------------:|-------------------:|---------------:|-----------:|:------------------|
-| play           | google-play-scraper (country=in)                                          | 2025-12-01 00:00:00 | 2026-12-01 00:00:00 |          16244 |             5000 |           4999 |              4897 |                   89 |                  13 |               4930 |           2500 |       2500 | claude-haiku-5-5  |
-| youtube        | YouTube Data API v3 (regionCode=IN)                                       | 2019-09-22 00:00:00 | 2026-12-02 00:00:00 |           4391 |             2140 |           2100 |              1168 |                  737 |                  22 |                943 |            905 |        905 | claude-haiku-5-5  |
-| appstore       | Apple public RSS JSON (storefront=in)                                     | 2017-12-21 00:00:00 | 2026-11-30 00:00:00 |            599 |              436 |            435 |               430 |                    5 |                   0 |                433 |            429 |        429 | claude-haiku-5-5  |
-| reddit         | manual_import (my_manual_data.csv)                                        | 2023-12-02 00:00:00 | 2026-06-02 00:00:00 |             64 |               61 |             61 |                61 |                    0 |                   0 |                 58 |             58 |         58 | claude-sonnet-5-5 |
-| company_report | pdf upload (URBANCO_17102026193006_Urban_Company_Transcript_16102026.pdf) | 2026-10-16 00:00:00 | 2026-10-16 00:00:00 |             52 |                0 |              0 |                 0 |                    0 |                   0 |                  0 |              0 |          0 | nan               |
-| trustpilot     | manual_import (my_manual_data.csv)                                        | 2026-09-30 00:00:00 | 2026-12-01 00:00:00 |             15 |               15 |             14 |                14 |                    0 |                   0 |                 14 |             14 |         14 | claude-sonnet-5-5 |
+| source         | method                                                                    | earliest   | latest     |   items_stored |   label_eligible |   after_dedupe |   after_relevance |   dropped_irrelevant |   dropped_non_india |   speaker_customer |   label_sample |   labelled | label_model       |
+|:---------------|:--------------------------------------------------------------------------|:-----------|:-----------|---------------:|-----------------:|---------------:|------------------:|---------------------:|--------------------:|-------------------:|---------------:|-----------:|:------------------|
+| play           | google-play-scraper (country=in)                                          | 2025-12-01 | 2026-12-01 |          16244 |             5000 |           4999 |              4897 |                   89 |                  13 |               4930 |           2500 |       2500 | claude-haiku-5-5  |
+| youtube        | YouTube Data API v3 (regionCode=IN)                                       | 2019-09-22 | 2026-12-02 |           4391 |             2140 |           2100 |              1168 |                  737 |                  22 |                943 |            905 |        905 | claude-haiku-5-5  |
+| appstore       | Apple public RSS JSON (storefront=in)                                     | 2017-12-21 | 2026-11-30 |            599 |              436 |            435 |               430 |                    5 |                   0 |                433 |            429 |        429 | claude-haiku-5-5  |
+| reddit         | manual_import (my_manual_data.csv)                                        | 2023-12-02 | 2026-06-02 |             64 |               61 |             61 |                61 |                    0 |                   0 |                 58 |             58 |         58 | claude-sonnet-5-5 |
+| company_report | pdf upload (URBANCO_17102026193006_Urban_Company_Transcript_16102026.pdf) | 2026-10-16 | 2026-10-16 |             52 |                0 |              0 |                 0 |                    0 |                   0 |                  0 |              0 |          0 | nan               |
+| trustpilot     | manual_import (my_manual_data.csv)                                        | 2026-09-30 | 2026-12-01 |             15 |               15 |             14 |                14 |                    0 |                   0 |                 14 |             14 |         14 | claude-sonnet-5-5 |
 
 - **reddit**: Dates were approximated from Reddit relative timestamps (e.g. '3y ago') as of 2 Dec 2026, so many fall on the 2nd of a month. Kept as given (owner decision 2026-12-03); rows outside the 36-month window stay historical (17 rows dated 2023-12-02).
 
-- **youtube**: Limitation: non-brand YouTube yielded only 262 customer comments after the relevance-v4 filter (most non-brand comments are creator chatter or how-to reactions). Silent-churn evidence from this source is thin; it is supplemented by non-brand Reddit and should be validated in interviews.
+- **youtube**: Limitation: non-brand YouTube yielded only 262 customer comments after the relevance-v4 filter (most non-brand comments are creator chatter or how-to reactions). Silent-churn evidence from this source is thin; it is supplemented by non-brand Reddit and should be validated in primary research.
 
 ## 1b. Data audits (no LLM)
 
@@ -262,331 +297,331 @@ Balanced vs pooled top-5: nothing_went_wrong ⚠ order differs; fulfilment_failu
 
 82 corrections in total (the app's ‘How we know it's right’ page shows the same count).
 
-- **2026-12-02 00:00:00 · pipeline_bug_pdf_extraction** (`engine/collectors/pdf_reports.py`)  
+- **2026-12-02 · pipeline_bug_pdf_extraction** (`engine/collectors/pdf_reports.py`)  
   AI/pipeline output: PDF text extraction dropped private-use font glyphs for brackets and dashes: "₹(144) Cr" read as "₹144 Cr" (a loss read as a positive figure), "9–10%" read as "910%".  
   Change: Glyph translation table added (PUA_MAP: ( ) ~ : + - –); unknown glyphs are now reported on import; both Q2 FY27 PDFs re-imported (52 chunks replaced); all 40 extracted company facts re-checked verbatim against the corrected text (40/40 verified).  
   Impact: Without the fix, losses (e.g. InstaHelp ₹(174) Cr, loss per order ₹(346)→₹(279)) and ranges (9–10%, 6–10x, ₹7,000–12,000 Cr) would have been misreported.
-- **2026-12-02 00:00:00 · wrong_label_relevance** (`relevance-v1 -> relevance-v2`)  
+- **2026-12-02 · wrong_label_relevance** (`relevance-v1 -> relevance-v2`)  
   AI/pipeline output: relevance-v1 judged Reddit comments without their thread, so short replies were dropped as irrelevant (e.g. 'UC is a scam especially in my case').  
   Change: relevance-v2 sends the root thread title with every reply ('Thread title (this item is a reply in that thread): ...').  
   Impact: Reddit replies dropped as irrelevant: 4 of 46 (v1) -> 0 of 46 (v2). All 4 now kept.
-- **2026-12-02 00:00:00 · wrong_label_speaker** (`relevance-v1 -> relevance-v2`)  
+- **2026-12-02 · wrong_label_speaker** (`relevance-v1 -> relevance-v2`)  
   AI/pipeline output: relevance-v1 labelled people advising from their own experience of getting home services done (e.g. 'ask your neighbours for their regular handymen') as speaker=other, which would exclude them from customer-voice analysis.  
   Change: relevance-v2 defines speaker=customer to include anyone describing or advising from their own experience of getting home services done, and anyone doing the task themselves (DIY).  
   Impact: Reddit+Trustpilot (75 rows): speaker=other 9 -> 7; other->customer 6, customer->other 3. All 275 re-checked items: customer 189 -> 204, other 75 -> 62; other->customer 23, customer->other 8 (some customer->other flips look like regressions: see the v2 review).
-- **2026-12-02 00:00:00 · wrong_label_speaker** (`relevance-v2 -> relevance-v3`)  
+- **2026-12-02 · wrong_label_speaker** (`relevance-v2 -> relevance-v3`)  
   AI/pipeline output: relevance-v2 over-corrected speaker: 8 items moved customer -> other, mostly wrong: prospective users asking about a service ('is it trustable? women safety?', 'do they clean the outdoor unit?'), app-store reviewers (Hindi Play review of the app; Native warranty praise) and product owners/provider critics.  
   Change: relevance-v3: explicit ordered speaker rules (uc_official; service_professional incl. job seekers; customer = current OR prospective users asking/reviewing/comparing, all app-store reviewers unless they say they are a professional/partner/job seeker, advice from own experience, DIY; other); is_diy only when doing the job instead of hiring anyone.  
   Impact: 275 items v2 -> v3: customer 204 -> 218, other 62 -> 41, service_professional 9 -> 14, uc_official 0 -> 2. 7 of the 8 v2 customer->other regressions fixed (still wrong: 'This level is good tooo.. wo technician hi set krte hai'). v3 introduced 4 new clear errors (DIY commenter -> other; 2 DIY how-to comments dropped as irrelevant; 'It was an amazing experience with UrbanClap... costed me Rs.2100' -> other), above the owner's limit of 2: full run held for review.
-- **2026-12-02 00:00:00 · wrong_label_relevance_speaker** (`relevance-v3 (new errors)`)  
+- **2026-12-02 · wrong_label_relevance_speaker** (`relevance-v3 (new errors)`)  
   AI/pipeline output: relevance-v3 introduced 4 new errors vs v2 on the 275-item pilot: (1) a DIY commenter ('...khud se bhi kiya ja sakta hai') labelled speaker=other although is_diy=true; (2) a DIY how-to question ('how to get the bottom bracket off, how to remove the cover...') dropped as irrelevant because it also criticised the video; (3) a DIY wall-cleaning comment ('I have flat/matte paint...') dropped as irrelevant; (4) a first-person customer account ('It was an amazing experience with UrbanClap... costed me Rs.2100') labelled other. Also: a booking ('We booked toilet cleaning') flagged is_diy.  
   Change: relevance-v4 prompt: how-to-video comments asking a step or describing own attempt = DIY + relevant; first-person service accounts = customer; app reviewers who clearly write as workers = service_professional. Code rules: is_diy forces speaker=customer; is_diy cleared when text mentions a booking.  
   Impact: v3 exceeded the owner's limit of 2 new errors (4), so the full run was held and v4 was built.
-- **2026-12-02 00:00:00 · prompt_freeze** (`relevance-v4 (frozen)`)  
+- **2026-12-02 · prompt_freeze** (`relevance-v4 (frozen)`)  
   AI/pipeline output: relevance-v4 on the same 275 items vs v3: kept 242 -> 245; customer 218 -> 230; other 41 -> 30; service_professional 14 -> 13; uc_official 2; is_diy 12 -> 16. Fixed all 4 v3 errors, the v3 booking-as-DIY error, the 2 worker-written Play reviews (-> service_professional) and the last v2 regression. New clear errors: 2 ('Love the detail, hard work... Well done sir!' kept; 'where do you get the time for this' kept as DIY). Borderline: 3 (blanket-laundry how-to kept as DIY; 'step by step sikha do' on an earn-money video -> customer; a partner-churn IPO prediction dropped).  
   Change: Frozen as the final relevance prompt (owner stopping rule: <= 2 new errors; v4 also has fewer total wrong labels than v3).  
   Impact: Full run of the remaining substantive items with relevance-v4.
-- **2026-12-03 00:00:00 · wrong_label_relevance** (`be08650516686cbf8af260d61685c8b5`)  
+- **2026-12-03 · wrong_label_relevance** (`be08650516686cbf8af260d61685c8b5`)  
   AI/pipeline output: relevance-v4 dropped a YouTube comment as 'engagement-bait promotional' although it describes a UC deep-cleaning job ('Urban Company's [PRO_NAME] & team left us IMPRESSED... make our home Diwali-ready').  
   Change: Re-admitted (drop_reason cleared). Spot-check #15 ('good job Ms [NAME] Nice Job') stays dropped.  
   Impact: 1 item returns to the customer pool.
-- **2026-12-03 00:00:00 · pipeline_bug_timestamps** (`runs, llm_cache`)  
+- **2026-12-03 · pipeline_bug_timestamps** (`runs, llm_cache`)  
   AI/pipeline output: RunLogger and the LLM cache wrote timezone-aware UTC times; DuckDB stored them converted to the session time zone (Asia/Calcutta, +5:30), unlike the rest of the database (naive UTC).  
   Change: Writers now store naive UTC; existing rows shifted by -5:30 (20 runs rows and all llm_cache rows).  
   Impact: Run timestamps and the guard cutoff are now on the same UTC basis.
-- **2026-12-03 00:00:00 · ambiguous_entity** (`d60c95e81e334fe82fc6aeece69f48e4`)  
+- **2026-12-03 · ambiguous_entity** (`d60c95e81e334fe82fc6aeece69f48e4`)  
   AI/pipeline output: Both Haiku 5.5 and Sonnet 5.5 labelled 'i took service from Urban pest control' (r/hyderabad) as a UC pest-control booking.  
   Change: Flagged as possibly a different company ('Urban Pest Control'); the labeller cannot resolve entity identity from the text.  
   Impact: Documented labeller failure only. The item is in the Milestone 4 review set (excluded_from_golden), so it is NOT a golden-set candidate; treat it as uncertain UC evidence.
-- **2026-12-03 00:00:00 · pipeline_bug_language_clusters** (`themes-v1 A00, C02`)  
+- **2026-12-03 · pipeline_bug_language_clusters** (`themes-v1 A00, C02`)  
   AI/pipeline output: Clustering on evidence quotes grouped items by LANGUAGE: A00 (275 items) was 205/275 romanized Hinglish with unrelated reasons ('Online accha Fome milta hai', 'koi Aya hi nahi', '8000 rs chori kiye') yet was named 'Repeated pro rescheduling...'; C02 was 30/37 Hinglish. C00 mixed 'no single-bathroom option' complaints with DIY cleaning tips.  
   Change: themes-v2 re-clusters all three passes on each item's English labelling rationale (same seeds and parameters); verbatim quotes are still used for naming, display and citations.  
   Impact: themes-v1 superseded by themes-v2; before/after comparison reported.
-- **2026-12-03 00:00:00 · theme_accept** (`A02`)  
+- **2026-12-03 · theme_accept** (`A02`)  
   AI/pipeline output: proposed theme 'Bookings cancelled or rescheduled at last minute without notice'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`B06`)  
+- **2026-12-03 · theme_merge** (`B06`)  
   AI/pipeline output: proposed theme 'Pro cancellations and intrusive service policies'  
   Change: merged into A02  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_accept** (`A15`)  
+- **2026-12-03 · theme_accept** (`A15`)  
   AI/pipeline output: proposed theme 'Perceived as a scam or cheating company'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`B00`)  
+- **2026-12-03 · theme_merge** (`B00`)  
   AI/pipeline output: proposed theme 'Generic distrust: calling UC fraud, warning others off'  
   Change: merged into A15  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`B03`)  
+- **2026-12-03 · theme_merge** (`B03`)  
   AI/pipeline output: proposed theme 'Customers call UC a scam or fraud'  
   Change: merged into A15  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_accept** (`A23`)  
+- **2026-12-03 · theme_accept** (`A23`)  
   AI/pipeline output: proposed theme 'Charged upfront or extra without service delivered'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`B04`)  
+- **2026-12-03 · theme_merge** (`B04`)  
   AI/pipeline output: proposed theme 'Paid money but promised service or benefit not delivered'  
   Change: merged into A23  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_accept** (`B07`)  
+- **2026-12-03 · theme_accept** (`B07`)  
   AI/pipeline output: proposed theme 'False billing, extra charges and partner-side grievances'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_reject** (`B02`)  
+- **2026-12-03 · theme_reject** (`B02`)  
   AI/pipeline output: proposed theme 'Vague general condemnation and undisclosed terms'  
   Change: rejected  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_reject** (`A21`)  
+- **2026-12-03 · theme_reject** (`A21`)  
   AI/pipeline output: proposed theme 'Unspecified poor service with no concrete reason'  
   Change: rejected  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · pipeline_bug_catch_all_cluster** (`themes-v2 v2:A00`)  
+- **2026-12-03 · pipeline_bug_catch_all_cluster** (`themes-v2 v2:A00`)  
   AI/pipeline output: themes-v2 Pass A produced a 977-item catch-all (37% of the pass) named 'Last-minute cancellations...' although only 17% of its quotes mentioned a cancellation; members mixed punctuality 40%, app friction 31%, chatbot support 28%, refunds 24%, price 24%. Keywords were polluted by rationale boilerplate.  
   Change: themes-v3: rationale boilerplate ('The reviewer says...') and code names stripped before embedding; keyword stop-list added; themes > 25% of their pass leaf-split once. All passes re-run and re-named; theme set frozen (no further re-clustering).  
   Impact: Largest v3 themes: A 13%, B 24.9%, C 24.6% of their pass; no leaf-split was needed after stripping.
-- **2026-12-03 00:00:00 · codebook_change** (`codebook-v2`)  
+- **2026-12-03 · codebook_change** (`codebook-v2`)  
   AI/pipeline output: paid_but_not_delivered was proposed as experience_failure; Pass B themes v2:B01 and v2:B02 proposed new codes.  
   Change: paid_but_not_delivered -> fulfilment_failure; accepted product_purchase_dissatisfaction (experience_failure, UC Native as a product) and instahelp_promise_unmet (fulfilment_failure); distrust_or_scam_perception confirmed experience_failure.  
   Impact: codebook-v2 now has 6 new codes (labels still label-v1).
-- **2026-12-03 00:00:00 · theme_rename** (`v3:C00`)  
+- **2026-12-03 · theme_rename** (`v3:C00`)  
   AI/pipeline output: proposed theme 'DIY AC cleaning instead of booking'  
   Change: renamed to 'DIY AC cleaning instead of booking' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_reject** (`v3:A07`)  
+- **2026-12-03 · theme_reject** (`v3:A07`)  
   AI/pipeline output: proposed theme 'Self-cleaning AC and appliances via DIY videos'  
   Change: rejected  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_rename** (`v3:C01`)  
+- **2026-12-03 · theme_rename** (`v3:C01`)  
   AI/pipeline output: proposed theme 'Doubted UC diagnosis → switched to local technician'  
   Change: renamed to 'Doubted UC diagnosis → switched to local technician' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_rename** (`v3:C02`)  
+- **2026-12-03 · theme_rename** (`v3:C02`)  
   AI/pipeline output: proposed theme 'Rigid service scope; maid or local covers the gap'  
   Change: renamed to 'Rigid service scope; maid or local covers the gap' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:C05`)  
+- **2026-12-03 · theme_merge** (`v3:C05`)  
   AI/pipeline output: proposed theme 'Bathroom cleaning scope too rigid; maid covers it'  
   Change: merged into v3:C02  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_rename** (`v3:C03`)  
+- **2026-12-03 · theme_rename** (`v3:C03`)  
   AI/pipeline output: proposed theme 'Off-app: known providers, or pros asking for direct booking'  
   Change: renamed to 'Off-app: known providers, or pros asking for direct booking' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_accept** (`v3:C04`)  
+- **2026-12-03 · theme_accept** (`v3:C04`)  
   AI/pipeline output: proposed theme 'Prefer cheaper local vendors over UC'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_rename** (`v3:C06`)  
+- **2026-12-03 · theme_rename** (`v3:C06`)  
   AI/pipeline output: proposed theme 'Can't choose the professional or the scope'  
   Change: renamed to 'Can't choose the professional or the scope' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_rename** (`v3:C07`)  
+- **2026-12-03 · theme_rename** (`v3:C07`)  
   AI/pipeline output: proposed theme 'Minimum fees make small jobs not worth booking'  
   Change: renamed to 'Minimum fees make small jobs not worth booking' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · clustering_error** (`1646123ba4f5e48d633451045cd49ae6`)  
+- **2026-12-03 · clustering_error** (`1646123ba4f5e48d633451045cd49ae6`)  
   AI/pipeline output: Clustered into v3:C00 (DIY AC cleaning) because its rationale mentions cleaning.  
   Change: Moved to v3:C03 (off-app / direct booking) and tagged as H3 evidence (same pro off-app).  
   Impact: Known clustering error; C00 -1, C03 +1, H3 +1 evidence item.
-- **2026-12-03 00:00:00 · theme_rename** (`v3:A09`)  
+- **2026-12-03 · theme_rename** (`v3:A09`)  
   AI/pipeline output: proposed theme 'Cannot reach a human; stuck in AI bot loops'  
   Change: renamed to 'Can't reach a human: bot loops, no helpline' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:A12`)  
+- **2026-12-03 · theme_merge** (`v3:A12`)  
   AI/pipeline output: proposed theme 'Cannot reach UC support or a human'  
   Change: merged into v3:A09  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:A18`)  
+- **2026-12-03 · theme_merge** (`v3:A18`)  
   AI/pipeline output: proposed theme 'Cannot reach a human; AI chatbot support loops'  
   Change: merged into v3:A09  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:A09`)  
+- **2026-12-03 · theme_code** (`v3:A09`)  
   AI/pipeline output: theme 'Can't reach a human: bot loops, no helpline' driver_group=experience_failure code=None  
   Change: assigned code=support_unreachable_or_chat_loop driver_group=experience_failure  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_rename** (`v3:A00`)  
+- **2026-12-03 · theme_rename** (`v3:A00`)  
   AI/pipeline output: proposed theme 'Last-minute cancellations or no-shows without notice'  
   Change: renamed to 'Last-minute cancellations and no-shows' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:A06`)  
+- **2026-12-03 · theme_merge** (`v3:A06`)  
   AI/pipeline output: proposed theme 'Last-minute cancellations by UC without notice'  
   Change: merged into v3:A00  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:A13`)  
+- **2026-12-03 · theme_merge** (`v3:A13`)  
   AI/pipeline output: proposed theme 'Maid or partner late, no-show, or booking cancelled last minute'  
   Change: merged into v3:A00  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:A00`)  
+- **2026-12-03 · theme_code** (`v3:A00`)  
   AI/pipeline output: theme 'Last-minute cancellations and no-shows' driver_group=fulfilment_failure code=None  
   Change: assigned code=last_minute_cancel_or_reschedule_without_notice driver_group=fulfilment_failure  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_rename** (`v3:A10`)  
+- **2026-12-03 · theme_rename** (`v3:A10`)  
   AI/pipeline output: proposed theme 'UC seen as a scam or fraud company'  
   Change: renamed to 'Distrust: UC seen as a scam or fraud' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:B00`)  
+- **2026-12-03 · theme_merge** (`v3:B00`)  
   AI/pipeline output: proposed theme 'Public reviews venting distrust and lack of support'  
   Change: merged into v3:A10  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:B03`)  
+- **2026-12-03 · theme_merge** (`v3:B03`)  
   AI/pipeline output: proposed theme 'Generic fraud and scam accusations against UC'  
   Change: merged into v3:A10  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:B06`)  
+- **2026-12-03 · theme_merge** (`v3:B06`)  
   AI/pipeline output: proposed theme 'UC seen as profit-first, exploiting customers and partners'  
   Change: merged into v3:A10  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:A10`)  
+- **2026-12-03 · theme_code** (`v3:A10`)  
   AI/pipeline output: theme 'Distrust: UC seen as a scam or fraud' driver_group=experience_failure code=None  
   Change: assigned code=distrust_or_scam_perception driver_group=experience_failure  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_rename** (`v3:A01`)  
+- **2026-12-03 · theme_rename** (`v3:A01`)  
   AI/pipeline output: proposed theme 'Native water purifier after-sales and support failure'  
   Change: renamed to 'Native product dissatisfaction (water purifier)' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:B02`)  
+- **2026-12-03 · theme_merge** (`v3:B02`)  
   AI/pipeline output: proposed theme 'Native water purifier performance and delivery complaints'  
   Change: merged into v3:A01  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:A01`)  
+- **2026-12-03 · theme_code** (`v3:A01`)  
   AI/pipeline output: theme 'Native product dissatisfaction (water purifier)' driver_group=experience_failure code=None  
   Change: assigned code=product_purchase_dissatisfaction driver_group=experience_failure  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_reject** (`v3:A11`)  
+- **2026-12-03 · theme_reject** (`v3:A11`)  
   AI/pipeline output: proposed theme 'Mixed service failures across pros, price and support'  
   Change: rejected  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_reject** (`v3:A17`)  
+- **2026-12-03 · theme_reject** (`v3:A17`)  
   AI/pipeline output: proposed theme 'Late, rude or cancelled pros and poor support'  
   Change: rejected  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_accept** (`v3:B01`)  
+- **2026-12-03 · theme_accept** (`v3:B01`)  
   AI/pipeline output: proposed theme 'Booked scope differs from what was delivered'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:B01`)  
+- **2026-12-03 · theme_code** (`v3:B01`)  
   AI/pipeline output: theme 'Booked scope differs from what was delivered' driver_group=fulfilment_failure code=None  
   Change: assigned code=service_scope_misrepresented driver_group=fulfilment_failure  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_accept** (`v3:B04`)  
+- **2026-12-03 · theme_accept** (`v3:B04`)  
   AI/pipeline output: proposed theme 'Unfair payment and cancellation terms, for customers and pros'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:B04`)  
+- **2026-12-03 · theme_code** (`v3:B04`)  
   AI/pipeline output: theme 'Unfair payment and cancellation terms, for customers and pros' driver_group=new code=None  
   Change: assigned code=unfair_payment_or_cancellation_terms driver_group=price  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_rename** (`v3:B07`)  
+- **2026-12-03 · theme_rename** (`v3:B07`)  
   AI/pipeline output: proposed theme 'Undisclosed platform rules and misleading promotions'  
   Change: renamed to 'Opaque terms or charges' (accepted)  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_merge** (`v3:B08`)  
+- **2026-12-03 · theme_merge** (`v3:B08`)  
   AI/pipeline output: proposed theme 'Unclear exclusions, parts markup, middleman distrust'  
   Change: merged into v3:B07  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:B07`)  
+- **2026-12-03 · theme_code** (`v3:B07`)  
   AI/pipeline output: theme 'Opaque terms or charges' driver_group=new code=None  
   Change: assigned code=opaque_terms_or_charges driver_group=price  
   Impact: theme mapped to codebook
-- **2026-12-03 00:00:00 · theme_accept** (`v3:B05`)  
+- **2026-12-03 · theme_accept** (`v3:B05`)  
   AI/pipeline output: proposed theme 'Deterred by viral video; privacy and staff concerns'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-03 00:00:00 · theme_code** (`v3:B05`)  
+- **2026-12-03 · theme_code** (`v3:B05`)  
   AI/pipeline output: theme 'Deterred by viral video; privacy and staff concerns' driver_group=new code=None  
   Change: assigned code=deterred_by_public_video_or_reputation driver_group=out_of_scope  
   Impact: theme mapped to codebook
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A02`)  
+- **2026-12-04 · theme_accept** (`v3:A02`)  
   AI/pipeline output: proposed theme 'App and booking flow friction blocks rebooking'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A03`)  
+- **2026-12-04 · theme_accept** (`v3:A03`)  
   AI/pipeline output: proposed theme 'AC repair failed to hold after the visit'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A04`)  
+- **2026-12-04 · theme_accept** (`v3:A04`)  
   AI/pipeline output: proposed theme 'Cleaning done poorly, skipped, or billed without delivery'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A05`)  
+- **2026-12-04 · theme_accept** (`v3:A05`)  
   AI/pipeline output: proposed theme 'Prices and hidden charges feel high versus local providers'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A08`)  
+- **2026-12-04 · theme_accept** (`v3:A08`)  
   AI/pipeline output: proposed theme 'Poor service quality and unresponsive customer care'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A14`)  
+- **2026-12-04 · theme_accept** (`v3:A14`)  
   AI/pipeline output: proposed theme 'Painting and carpentry work poor or left incomplete'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A15`)  
+- **2026-12-04 · theme_accept** (`v3:A15`)  
   AI/pipeline output: proposed theme 'Service not offered in my city or area'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A16`)  
+- **2026-12-04 · theme_accept** (`v3:A16`)  
   AI/pipeline output: proposed theme 'Appliance repair with used parts and refused refunds'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A19`)  
+- **2026-12-04 · theme_accept** (`v3:A19`)  
   AI/pipeline output: proposed theme 'Maid bad work, theft and conduct failures'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A20`)  
+- **2026-12-04 · theme_accept** (`v3:A20`)  
   AI/pipeline output: proposed theme 'Unfixed repairs with hidden or inflated charges'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · theme_accept** (`v3:A21`)  
+- **2026-12-04 · theme_accept** (`v3:A21`)  
   AI/pipeline output: proposed theme 'Professionals pressure customers for 5-star ratings'  
   Change: accepted  
   Impact: theme status updated
-- **2026-12-04 00:00:00 · process** (`289fa63`)  
+- **2026-12-04 · process** (`289fa63`)  
   AI/pipeline output: Milestone 5 review commit 289fa63 was made while 2 tests failed: the shell chain checked the exit code of `tail`, not of pytest.  
   Change: Pinned tests fixed in 725de7e; commits are now gated on pytest's own exit code (0).  
   Impact: No data or results affected; process fix for every later milestone.
-- **2026-12-04 00:00:00 · codebook** (`unfair_payment_or_cancellation_terms`)  
+- **2026-12-04 · codebook** (`unfair_payment_or_cancellation_terms`)  
   AI/pipeline output: constraint_flag=true proposed (fees/terms are pricing); lever 'partial only: state fees upfront and waive them when UC cancels'.  
   Change: Owner confirmed constraint_flag=true. opaque_terms_or_charges stays unflagged (disclosure).  
   Impact: Theme v3:B04 is scored 0 and listed with the price/constraint themes.
-- **2026-12-04 00:00:00 · theme_code** (`v3:C01`)  
+- **2026-12-04 · theme_code** (`v3:C01`)  
   AI/pipeline output: theme 'Doubted UC diagnosis → switched to local technician' driver_group=experience_failure code=None  
   Change: assigned code=distrust_or_scam_perception driver_group=experience_failure  
   Impact: theme mapped to codebook
-- **2026-12-04 00:00:00 · theme_code** (`v3:C01`)  
+- **2026-12-04 · theme_code** (`v3:C01`)  
   AI/pipeline output: C01 'Doubted UC diagnosis -> switched to local technician' was mapped by rule to its closest experience code quality_issue (constraint-flagged), so it scored 0.  
   Change: Re-mapped to distrust_or_scam_perception (not flagged) with a theme-specific lever: transparent diagnosis: show the fault with photos/explanation before quoting; easy second-opinion option  
   Impact: C01 enters the experience_failure ranking. A21 stays flagged.
-- **2026-12-04 00:00:00 · bias** (`query_design_bias`)  
+- **2026-12-04 · bias** (`query_design_bias`)  
   AI/pipeline output: M6 ranking counted every YouTube/Reddit item, including items collected by our own topic-specific search queries (e.g. 144 of A01's YouTube members came from 'urban company water purifier native review'; 66 of C00's from AC/cleaning queries).  
   Change: Reach used in the score now excludes items whose query directly targets the theme's topic (query keywords vs theme label + member categories); reach with and without is reported and themes whose rank depends on query-targeted items are flagged query_driven.  
   Impact: C00 and A01 lost their #1 positions' basis; see re-ranked results.
-- **2026-12-04 00:00:00 · method** (`reach_combining_rule`)  
+- **2026-12-04 · method** (`reach_combining_rule`)  
   AI/pipeline output: M6 source-balanced reach = simple mean of per-source rates (sources with n >= 30), which let a theme strong in one source dominate (C00 62% in non-brand YouTube).  
   Change: Reach = sqrt(n reason items)-weighted mean over Play, App Store, YouTube brand, YouTube non-brand, Reddit (+ Trustpilot when n >= 10); breadth label cross_source (>= 2% reach in >= 3 of 5 sources) or source_specific (0.5 weight in evidence confidence); leave-one-source-out robustness (top 3 in >= 4 of 5 runs).  
   Impact: Rankings recomputed; pooled and simple average still shown beside.
-- **2026-12-04 00:00:00 · method** (`breadth_rule`)  
+- **2026-12-04 · method** (`breadth_rule`)  
   AI/pipeline output: M6b breadth: cross_source = reach >= 2% in >= 3 of 5 sources. With Reddit n=31 a single item is 3.2%, while Play needs 50+ items to reach 2%, so the rule favoured small sources.  
   Change: cross_source = >= 3 member items in each of >= 3 of the 5 sources; dominant source = the source with the most member items. Adjacent scores within 5% are reported as statistical ties (A10 vs A09).  
   Impact: Breadth labels and rankings recomputed; 26 themes changed (see M6c diff).
-- **2026-12-04 00:00:00 · process** (`discovery_quote_check`)  
+- **2026-12-04 · process** (`discovery_quote_check`)  
   AI/pipeline output: The first quote check flagged 2 sentences in Q6/Q8 that quoted label or theme names ("nothing went wrong", "can't reach a human"), not customers, and rebuilt answers sentence by sentence (broken bullets).  
   Change: Quoted phrases in sentences without citations may match the evidence given to the model (tables, theme labels, codes); failing sentences are cut from the original text so formatting is kept. The two false hallucination entries were removed.  
   Impact: Q6 and Q8 answers restored; report re-run from cache at no cost.
-- **2026-12-08 00:00:00 · privacy** (`pii.redact_names / golden f566b6e5`)  
+- **2026-12-08 · privacy** (`pii.redact_names / golden f566b6e5`)  
   AI/pipeline output: Golden item 20 (f566b6e5) still showed three personal names (now redacted). The relevance model had detected the names, but returned them capitalised; redact_names matched case-sensitively (as returned + capitalised form only), so lower-case names in the text survived. Short reviews never go to the model, so names there were only caught by regex patterns.  
-  Change: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. Lucky, Pooja). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist for words the model mis-tagged as names, e.g. wife, karan, and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.  
+  Change: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. Lucky, Pooja). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist, e.g. common words like 'wife' that the model mis-tagged as names, and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.  
   Impact: No numbers change (labels, themes, scores untouched; only names replaced by [NAME]/[PRO_NAME]). text_raw still holds originals and is never read by the app; it must be dropped before deployment (Milestone 9).
-- **2026-12-08 00:00:00 · method** (`validation.agreement multi-select`)  
+- **2026-12-08 · method** (`validation.agreement multi-select`)  
   AI/pipeline output: Agreement treated the AI's ['none'] and the owner's empty selection [] as different answers in multi-select fields, counting 3 false disagreements (all in alternatives_mentioned).  
   Change: ['none'] and [] are now identical (norm_multi drops 'none') before exact agreement, Jaccard and precision/recall, in both the golden-set agreement and self-consistency comparison. alternatives_mentioned exact agreement 65% -> 80%, mean Jaccard 0.65 -> 0.80; disagreements 52 -> 49. Other fields unchanged.  
   Impact: Golden-set accuracy only (a note, not in scores). Stored self-consistency figures were computed with the strict rule and cannot be recomputed without new LLM calls (per-item runs not stored); they may slightly understate stability for multi-select fields.
-- **2026-12-08 00:00:00 · method** (`v3:C06 / v3:A09 levers`)  
+- **2026-12-08 · method** (`v3:C06 / v3:A09 levers`)  
   AI/pipeline output: C06 'Can't choose the professional or the scope' reused C02's action ('let customers describe add-on tasks before booking'); A09's action read 'guaranteed escalation to a human after N bot turns'.  
   Change: C06 lever override: 'let customers request their previous professional, or see who is available, when booking'. Codebook lever for support_unreachable_or_chat_loop: 'a clear talk-to-a-person button after two unhelpful chatbot replies, plus a promised callback time'.  
   Impact: Wording only; scores unchanged.
-- **2026-12-08 00:00:00 · bias** (`youtube creator replies`)  
+- **2026-12-08 · bias** (`youtube creator replies`)  
   AI/pipeline output: 972 YouTube comments were written by the video's own channel; 102 had been classified as customer voice and 96 were in the analysis (73 brand videos, 23 non-brand).  
   Change: Detected by hashing each video's channel ID with the same salted author hash and comparing; matching items marked drop_reason='creator_reply' (python -m engine.audit --apply) and excluded from every customer count; statistics and rankings re-run without LLM calls.  
   Impact: Theme shares and rankings recomputed; changes reported in the UI-polish summary. Stored long Q&A answers predate the exclusion and are marked as such.
@@ -606,6 +641,8 @@ Balanced vs pooled top-5: nothing_went_wrong ⚠ order differs; fulfilment_failu
 | non_repeat_drivers | multi-label | 45% exact | | 0.51 |
 | repeat_drivers | multi-label | 70% exact | | 0.78 |
 | alternatives_mentioned | multi-label | 80% exact | | 0.80 |
+
+The redo flag shows 90% agreement but κ ≈ 0 (κ = -0.05) because the label is rare; kappa is unreliable at n = 20 with rare classes.
 
 **Confusion matrix: experience_valence** (rows = owner, columns = AI)
 
@@ -794,7 +831,7 @@ Disagreements: 52 before, 49 after.
 - **Pipeline / AI output · bias** (`query_design_bias`): M6 ranking counted every YouTube/Reddit item, including items collected by our own topic-specific search queries (e.g. 144 of A01's YouTube members came from 'urban company water purifier native review'; 66 of C00's from AC/cleaning queries).  
   Status: Fixed: Reach used in the score now excludes items whose query directly targets the theme's topic (query keywords vs theme label + member categories); reach with and without is reported and themes whose rank depends on query-targeted items are flagged query_driven.
 - **Pipeline / AI output · privacy** (`pii.redact_names / golden f566b6e5`): Golden item 20 (f566b6e5) still showed three personal names (now redacted). The relevance model had detected the names, but returned them capitalised; redact_names matched case-sensitively (as returned + capitalised form only), so lower-case names in the text survived. Short reviews never go to the model, so names there were only caught by regex patterns.  
-  Status: Fixed: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. Lucky, Pooja). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist for words the model mis-tagged as names, e.g. wife, karan, and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.
+  Status: Fixed: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. Lucky, Pooja). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist, e.g. common words like 'wife' that the model mis-tagged as names, and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.
 - **Pipeline / AI output · bias** (`youtube creator replies`): 972 YouTube comments were written by the video's own channel; 102 had been classified as customer voice and 96 were in the analysis (73 brand videos, 23 non-brand).  
   Status: Fixed: Detected by hashing each video's channel ID with the same salted author hash and comparing; matching items marked drop_reason='creator_reply' (python -m engine.audit --apply) and excluded from every customer count; statistics and rankings re-run without LLM calls.
 
@@ -833,7 +870,7 @@ Multi-label fields count as stable only when the whole code set is identical (st
 - **Model under-count:** Haiku labels 98% of items and under-counts 'nothing went wrong' reasons versus Sonnet (calibration, section 4); raw numbers are reported, calibrated estimates are notes only.
 - **Label versions:** stored labels use the label-v1 prompt; codebook-v2 codes exist only through owner-reviewed themes until items are re-labelled.
 - **Cadence evidence is sparse:** 55 stated cadence phrases across all categories; verdicts are indicative.
-- **N4 (recognising the need and its timing)** has the highest leverage weight but only 8 supporting items: public text barely shows it (interviews needed).
+- **N4 (recognising the need and its timing)** has the highest leverage weight but only 8 supporting items: public text barely shows it (primary research needed).
 - **Segments:** city tier, household type and acquisition channel are unknown for most items.
 - **Golden set:** 20 of 20 items owner-labelled; agreement statistics on n <= 20 are indicative.
 - **Weights are assumptions:** metric leverage and score weights are owner-approved starting points (editable), not measurements.

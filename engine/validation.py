@@ -245,6 +245,11 @@ def agreement_markdown(ag: dict) -> str:
         else:
             k = "" if r["kappa"] is None else f"{r['kappa']:.2f}"
             L.append(f"| {f} | {r['kind']} | {r['agreement']:.0%} | {k} | |")
+    rd = ag["fields"].get("is_redo_or_warranty_or_followup")
+    if rd and rd.get("kappa") is not None:
+        L.append(f"\nThe redo flag shows {rd['agreement']:.0%} agreement but κ ≈ {abs(rd['kappa']):.0f} "
+                 f"(κ = {rd['kappa']:.2f}) because the label is rare; kappa is unreliable at n = {rd['n']} with rare "
+                 "classes.")
     for f in ("experience_valence", "repeat_signal"):
         conf = ag["fields"][f]["confusion_human_x_ai"]
         cols = sorted({a for row in conf.values() for a in row})
