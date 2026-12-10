@@ -47,7 +47,8 @@ def agreement_total(a: dict) -> tuple[int, int]:
     return k, n
 
 
-st.title("Most customers are happy; the ones who don't come back rarely say why in public reviews")
+st.title("Repeat bookings are lost in two ways: cancellations and service failures push some customers away, "
+         "while happy customers are rarely given a reason to come back")
 st.markdown("An independent analysis of public reviews and comments from India, read with the help of AI, on why "
             "Urban Company customers do or don't book again within 90 days.")
 
