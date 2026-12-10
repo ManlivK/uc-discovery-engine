@@ -47,8 +47,13 @@ def agreement_total(a: dict) -> tuple[int, int]:
     return k, n
 
 
-st.title("Repeat bookings are lost in two ways: cancellations and service failures push some customers away, "
-         "while happy customers are rarely given a reason to come back")
+st.title("Repeat bookings are lost in two ways")
+# Subheading: phrases use the chart colours (darker shade of 'something went wrong' vermillion for 5.2:1 contrast on
+# white; 'nothing went wrong' blue is 5.2:1) and are bold, so meaning never rests on colour alone.
+st.markdown(
+    "<p style='font-size:1.4rem;line-height:1.4;font-weight:500;margin:-0.6rem 0 0.8rem'>Cancellations and service "
+    "failures <b style='color:#B34E00'>push some customers away</b>, while happy customers are "
+    "<b style='color:#0072B2'>rarely given a reason to come back</b>.</p>", unsafe_allow_html=True)
 st.markdown("An independent analysis of public reviews and comments from India, read with the help of AI, on why "
             "Urban Company customers do or don't book again within 90 days.")
 
