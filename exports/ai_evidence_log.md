@@ -2,6 +2,56 @@
 
 _Generated from the engine database. Customer text appears only in redacted form._
 
+## Key figures (as shown in the app)
+
+- **Reviews in the analysis:** 3,653 (of 3,807 read in detail by the AI; the rest fall outside each source's analysis time window).
+- **AI agrees with a person:** 73% (131 of 180 field decisions on 20 hand-labelled reviews; an empty answer and 'none' count as the same).
+- **Corrections logged:** 82 (every one is listed in section 5).
+- **Total AI cost:** $7.20 ($7.2034 exactly, across 59 recorded AI runs).
+
+
+## Ranked opportunities and customer-side actions
+
+Share = share of reviews giving a reason (bias-adjusted). Themes whose real fix needs price, discounts or changes to how professionals are paid or managed are listed as not ranked.
+
+
+**Nothing went wrong, they just didn't come back**
+
+- Fixed packages; a maid or local person covers the rest (1.9%; rank 1): Let customers describe add-on tasks before booking
+- Booking off the app (1.6%; rank 2): Match local flexibility on small, quick jobs
+- Cleaning the AC themselves (0.9%; rank 3): Offer the parts of the job customers cannot easily do themselves
+- Can't choose the professional or the job details (0.7%; rank 4): Let customers request their previous professional, or see who is available, when booking
+- Minimum charges make small jobs not worth it (under 0.1%; rank 5): Help customer bundle small jobs into one booking
+
+**Booking or delivery fell through**
+
+- Last-minute cancellations and no-shows (16%; rank 1): Confirm or offer alternatives before any change; never reschedule without customer consent
+- The app and booking get in the way (6.3%; rank 2): Fix the specific app/booking friction
+- Got less than what was booked (0.8%; rank 3): Make inclusions clearer before booking; confirm at job start.
+- Service not offered in their area (2.9%; rank 4): None (coverage decision)
+
+**Something went wrong with the service**
+
+- Unhappy with the Native water purifier (3.1%; rank 1): Honest product specs, proactive installation scheduling and clear warranty steps
+- Thinks Urban Company is a scam (2.7%; rank 2): Transparent pricing breakdowns, visible guarantees and fast public resolution of complaints
+- Can't reach a human (3.0%; rank 3): A clear 'talk to a person' button after two unhelpful chatbot replies, plus a promised callback time
+- Doubted the diagnosis and went to a local technician (1.6%; rank 4): Transparent diagnosis: show the fault with photos/explanation before quoting; easy second-opinion option
+- Cleaning done badly, skipped, or charged but not done (6.5%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+- AC repair didn't last (2.9%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+- Used parts in repairs and refused refunds (2.0%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+- Maids doing bad work, stealing or misbehaving (1.8%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+- Professionals pushing for 5-star ratings (1.9%; not ranked (needs price or pay changes)): Partly: live ETA, easy reschedule and instant replacement when a pro is late or no-show
+- Poor service and support that doesn't respond (2.0%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+- Painting or carpentry poor or unfinished (0.3%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+- Repairs not fixed, with hidden or inflated charges (0.3%; not ranked (needs price or pay changes)): Partly: set clear expectations and a one-tap redo/complaint path at job completion
+
+**Price**
+
+- Unclear terms or charges (0.4%; rank 1): Itemised, upfront disclosure of rules, exclusions, parts prices and offer terms
+- Prices and extra charges feel high compared with locals (5.4%; not ranked (needs price or pay changes)): None without changing prices (value explanation only)
+- Prefer cheaper local vendors (1.0%; not ranked (needs price or pay changes)): None without changing prices (value explanation only)
+- Unfair payment and cancellation terms (0.7%; not ranked (needs price or pay changes)): Partly: state fees before booking and waive them when UC cancels (the terms themselves are pricing)
+
 ## 1. Sources & volume
 
 | source         | method                                                                    | earliest            | latest              |   items_stored |   label_eligible |   after_dedupe |   after_relevance |   dropped_irrelevant |   dropped_non_india |   speaker_customer |   label_sample |   labelled | label_model       |

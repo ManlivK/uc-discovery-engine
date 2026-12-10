@@ -21,6 +21,8 @@ from engine.ledger import ledger_df, ledger_notes
 def build(con: duckdb.DuckDBPyConnection) -> str:
     L = ["# AI Evidence Log: UC Repeat-Booking Discovery Engine\n",
          "_Generated from the engine database. Customer text appears only in redacted form._\n"]
+    L.append(key_figures_markdown(con))
+    L.append(actions_markdown(con))
 
     L.append("## 1. Sources & volume\n")
     led = ledger_df(con)
@@ -285,6 +287,73 @@ def audit_markdown(con: duckdb.DuckDBPyConnection) -> str:
             f"{sum(v['relevant'] for v in promo.values())} among relevant items, "
             f"{sum(v['in_analysis'] for v in promo.values())} in the analysis ("
             + ", ".join(f"{k} {v['in_analysis']}" for k, v in promo.items()) + "). Counted, not excluded.\n")
+
+
+# ----------------------------------------------------------------------------- figures shown in the app
+
+
+def key_figures_markdown(con: duckdb.DuckDBPyConnection) -> str:
+    """The headline figures exactly as the app shows them (computed from the database, no LLM)."""
+    from engine.validation import agreement
+
+    base = con.execute("""SELECT COUNT(*) FROM items WHERE label_sample IS NOT NULL AND drop_reason IS NULL
+                          AND period = 'current' AND source <> 'company_report'""").fetchone()[0]
+    read = con.execute("""SELECT COUNT(*) FROM items WHERE source <> 'company_report' AND relevant
+                          AND drop_reason IS NULL AND speaker = 'customer' AND label_sample IS NOT NULL""").fetchone()[0]
+    ag = agreement(con)
+    k = n = 0
+    for r in ag["fields"].values():
+        share = r.get("agreement", r.get("exact_agreement"))
+        n += r["n"]
+        k += round(share * r["n"])
+    corr = con.execute("SELECT COUNT(*) FROM corrections_log").fetchone()[0]
+    runs, usd = con.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM runs").fetchone()
+    L = ["## Key figures (as shown in the app)\n",
+         f"- **Reviews in the analysis:** {base:,} (of {read:,} read in detail by the AI; the rest fall outside each "
+         "source's analysis time window).",
+         f"- **AI agrees with a person:** {k / n:.0%} ({k} of {n} field decisions on {ag['n_items']} hand-labelled "
+         "reviews; an empty answer and 'none' count as the same).",
+         f"- **Corrections logged:** {corr} (every one is listed in section 5).",
+         f"- **Total AI cost:** ${usd:.2f} (${usd:.4f} exactly, across {runs} recorded AI runs).\n"]
+    return "\n".join(L) + "\n"
+
+
+def actions_markdown(con: duckdb.DuckDBPyConnection) -> str:
+    """Ranked opportunities with their customer-side actions, worded as on the app's 'Where to act' page."""
+    import yaml
+
+    from engine.label import CODEBOOK_PATH
+
+    names = yaml.safe_load(CODEBOOK_PATH.read_text(encoding="utf-8"))["display"]["themes"]
+    rows = con.execute("""SELECT ranking, rank, theme_id, label, reach_balanced, lever, constraint_flag
+                          FROM opportunities WHERE ranking <> 'not_ranked'
+                          ORDER BY CASE ranking WHEN 'nothing_went_wrong' THEN 0 WHEN 'fulfilment_failure' THEN 1
+                                   WHEN 'experience_failure' THEN 2 ELSE 3 END, constraint_flag, rank""").fetchall()
+    groups = {"nothing_went_wrong": "Nothing went wrong, they just didn't come back",
+              "fulfilment_failure": "Booking or delivery fell through",
+              "experience_failure": "Something went wrong with the service", "price": "Price"}
+
+    def action(lever: str | None) -> str:
+        t = (lever or "").strip()
+        for pre, rep in (("partial only:", "Partly: "), ("none:", "Not from the customer side: ")):
+            if t.lower().startswith(pre):
+                t = rep + t[len(pre):].strip()
+        return t[:1].upper() + t[1:] if t else "No customer-side action"
+
+    L = ["## Ranked opportunities and customer-side actions\n",
+         "Share = share of reviews giving a reason (bias-adjusted). Themes whose real fix needs price, discounts or "
+         "changes to how professionals are paid or managed are listed as not ranked.\n"]
+    current = None
+    for rk, rank, tid, label, reach, lever, flagged in rows:
+        if rk != current:
+            current = rk
+            L.append(f"\n**{groups.get(rk, rk)}**\n")
+        name = names.get(tid, {}).get("display_name", label)
+        tag = "not ranked (needs price or pay changes)" if flagged else f"rank {rank}"
+        share = "under 0.1%" if 0 < reach < 0.0005 else (f"{reach:.1%}" if reach < 0.1 else f"{reach:.0%}")
+        L.append(f"- {name} ({share}; {tag}): {action(lever)}")
+    return "\n".join(L) + "\n"
+
 
 if __name__ == "__main__":
     sys.exit(main())
