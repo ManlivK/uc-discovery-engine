@@ -11,7 +11,7 @@ from common import st
 
 import ui
 
-st.title("Reviews talk about the first job and the choice of provider, almost never about timing")
+ui.page_title('Reviews almost never talk about timing', 'Most evidence sits at the first job and the choice of provider.')
 ui.caveat_link()
 st.markdown("For a customer to come back within 90 days, seven things have to go right. Each bar shows how many "
             "reviews talk about that step. **Click a step** to see the themes and quotes behind it.")

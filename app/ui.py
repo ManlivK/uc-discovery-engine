@@ -299,6 +299,13 @@ def wrap_quote(q: str, width: int = 60, max_chars: int = 160) -> str:
     return "<br>".join(textwrap.wrap(html.escape(f"“{q}”"), width))
 
 
+def page_title(headline: str, subheading: str) -> None:
+    """One-line headline + smaller subheading (same sizes as the Overview), plain dark text."""
+    st.title(headline)
+    st.markdown(f"<p style='font-size:1.4rem;line-height:1.4;font-weight:500;margin:-0.6rem 0 0.8rem'>"
+                f"{html.escape(subheading)}</p>", unsafe_allow_html=True)
+
+
 def explain(sentence: str) -> None:
     """The one-sentence takeaway under a chart, in a clean callout box."""
     st.markdown(f"<div style='border-left:4px solid {ACCENT};background:#F4F7FB;padding:10px 14px;margin:-6px 0 14px;"

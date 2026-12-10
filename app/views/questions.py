@@ -14,7 +14,7 @@ from common import query_df, st
 
 import ui
 
-st.title("Eight questions, answered from the reviews, and what the reviews can't show")
+ui.page_title('Eight questions, answered from the reviews', "And what the reviews can't show.")
 ui.caveat_link()
 
 ans = query_df("SELECT * FROM discovery_answers ORDER BY question_id")

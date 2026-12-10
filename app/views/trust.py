@@ -8,7 +8,7 @@ from common import get_config, query_df, st
 import ui
 from sections import accuracy, downloads, fair, sources
 
-st.title("How we know it's right: sources, bias fixes, AI accuracy and every correction")
+ui.page_title("How we know it's right", 'Sources, bias fixes, AI accuracy and every correction.')
 ui.read_this_first(expanded=True)
 
 TABS = ["Data sources", "Bias fixes", "AI accuracy", "Corrections log", "Downloads"]

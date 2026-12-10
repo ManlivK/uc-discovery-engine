@@ -12,7 +12,7 @@ from common import st
 import ui
 from engine.opportunity import TOP, default_params, load_tree, score_frame  # noqa: E402
 
-st.title("Where Urban Company could act from the customer's side: cancellations affect the most reviews")
+ui.page_title('Where Urban Company could act', "From the customer's side, cancellations affect the most reviews giving a reason.")
 ui.caveat_link()
 st.markdown("Each bubble is a reason customers don't come back. **Further right** = affects more customers. "
             "**Higher** = Urban Company can do more about it from the customer's side (app, messages, booking). "

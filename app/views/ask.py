@@ -16,7 +16,7 @@ from engine.demo_samples import EXAMPLES, SAMPLES  # noqa: E402
 from engine.config import get_env  # noqa: E402
 from engine.label import build_system_prompt, load_codebook, load_fewshots  # noqa: E402
 
-st.title("Ask the reviews: answers come only from real, checked quotes")
+ui.page_title('Ask the reviews', 'Answers come only from real, checked quotes.')
 ui.caveat_link()
 cfg, env = get_config(), get_env()
 LIMIT = cfg.public_mode.visitor_llm_calls_per_session

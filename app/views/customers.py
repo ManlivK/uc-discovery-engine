@@ -10,7 +10,7 @@ from common import query_df, st
 
 import ui
 
-st.title("Cancellations lead the reasons people give; 'nothing went wrong' reasons are rarely written down")
+ui.page_title('Cancellations lead the reasons people give', "'Nothing went wrong' reasons are rarely written down.")
 ui.caveat_link()
 
 opp_all = ui.opportunities()
