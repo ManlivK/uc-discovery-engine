@@ -1,0 +1,3 @@
+source,subreddit_or_site,url,date,title,text,parent_url,query_used,is_brand_query,rating
+EXAMPLE,r/example,https://example.com/thread/1,2026-01-15,EXAMPLE THREAD TITLE - replace me,EXAMPLE PLACEHOLDER TEXT. Rows with source EXAMPLE are always skipped on import.,,example query,no,
+EXAMPLE,r/example,https://example.com/thread/1/comment/1,2026-01-16,,EXAMPLE PLACEHOLDER COMMENT. Put the thread url in parent_url for comments.,https://example.com/thread/1,example query,no,

@@ -1,0 +1,331 @@
+{
+ "model": "claude-haiku-5-5",
+ "ask": [
+  {
+   "question": "Why do happy customers not book again?",
+   "answer": "The retrieved items show few happy customers who stopped booking, so this is a limited view. The main reason given is price: one customer says direct booking is cheaper, \"arban se direct booking me jyada cost h\" [de7ef5d6], and another suggests calling the pro directly next time, \"agli bar direct call kijiyega service ho jayega\" [ff21e586]. Someone who found the work good still objected to the fee: \"technician work is good but labour charge too much 549\" [df6b496d]. Others keep a regular helper or local provider, such as UC being a backup \"when the regular maid doesn't turn up\" [fc28a2a3] or a local plumber [572bdcdc]. Other happy customers say they will rebook: \"I will book this once again\" [dae130c0].",
+   "stripped": 0,
+   "quotes": [
+    {
+     "n": 1,
+     "quote": "arban se direct booking me jyada cost h",
+     "source": "youtube_brand",
+     "category": "ac_appliance_repair"
+    },
+    {
+     "n": 2,
+     "quote": "agli bar direct call kijiyega service ho jayega",
+     "source": "youtube_brand",
+     "category": "ac_appliance_repair"
+    },
+    {
+     "n": 3,
+     "quote": "technician work is good but labour charge too much 549",
+     "source": "play",
+     "category": "unknown"
+    },
+    {
+     "n": 4,
+     "quote": "good experience when the regular maid doesn't turn up",
+     "source": "play",
+     "category": "instahelp"
+    },
+    {
+     "n": 5,
+     "quote": "We contacted Clarks Plumbing when we needed help, and the experience was pretty smooth.",
+     "source": "youtube_non_brand",
+     "category": "plumbing"
+    },
+    {
+     "n": 6,
+     "quote": "she worked very well 👏 thank you urban company I will book this once again",
+     "source": "play",
+     "category": "regular_cleaning"
+    }
+   ],
+   "read": 12,
+   "cost": 0.0010564250000000002
+  },
+  {
+   "question": "What do people use instead of Urban Company?",
+   "answer": "Customers in these items mainly turn to local providers and personal contacts instead of Urban Company. Some use local AC or plumbing technicians they found themselves, citing lower prices [f3675881] and better accountability [6f550788]. Others rely on regular handymen, neighbours' contacts, or local shops [c632e578], or their house maid [d2144b27]. One reviewer used a plumber, Clarks Plumbing, with a smooth experience [572bdcdc]. Some do the work themselves [e777decf]. These are complaint-heavy public reviews, not all customers.",
+   "stripped": 0,
+   "quotes": [
+    {
+     "n": 1,
+     "quote": "local guy did same Ac service for 2000 so better not use urban company app",
+     "source": "play",
+     "category": "ac_appliance_repair"
+    },
+    {
+     "n": 2,
+     "quote": "We paid rs 2500 but the ac issue remained unresolved.",
+     "source": "trustpilot",
+     "category": "ac_appliance_repair"
+    },
+    {
+     "n": 3,
+     "quote": "People usually have the numbers of their regular handymen saved, you can get them from there.",
+     "source": "reddit",
+     "category": "electrical"
+    },
+    {
+     "n": 4,
+     "quote": "Please pay extra to your house maid and they will do much better than urban company",
+     "source": "youtube_brand",
+     "category": "deep_cleaning"
+    },
+    {
+     "n": 5,
+     "quote": "We contacted Clarks Plumbing when we needed help, and the experience was pretty smooth.",
+     "source": "youtube_non_brand",
+     "category": "plumbing"
+    },
+    {
+     "n": 6,
+     "quote": "Mere pass number hai me khud kar rahi hu kaam",
+     "source": "youtube_brand",
+     "category": "other"
+    }
+   ],
+   "read": 12,
+   "cost": 0.0005491699999999999
+  },
+  {
+   "question": "What do customers say about last-minute cancellations?",
+   "answer": "Many reviewers say professionals or the platform cancel bookings at the last minute, often without prior notice [e8297628][cdac9746][8700c805]. One says \"They book it and cancel at last minute\" [e0d3c7ea], and another reports two last-minute cancellations of beauty services [97f77eca]. Customers feel the terms are one-sided: they say \"will cancel anytime and if you cancel they charge\" [97f77eca], and \"If they cancel at last moment, nothing just we do the work\" [cfedb09b]. Refunds or rescheduling are described as \"a nightmare\" because of AI bot support [8700c805]. One customer was offered only a slot a day later and ended up cancelling [30f0b4a8]. These are complaint-heavy samples, not all customers.",
+   "stripped": 0,
+   "quotes": [
+    {
+     "n": 1,
+     "quote": "at the last moment they cancel the booking without any prior information",
+     "source": "play",
+     "category": "unknown"
+    },
+    {
+     "n": 2,
+     "quote": "professionals asked to cancel the booking at the last minute",
+     "source": "play",
+     "category": "unknown"
+    },
+    {
+     "n": 3,
+     "quote": "Their professionals mostly cancel last minute compared to other service providers",
+     "source": "appstore",
+     "category": "unknown"
+    },
+    {
+     "n": 4,
+     "quote": "They book it and cancel at last minute- do not rely on this urban company",
+     "source": "appstore",
+     "category": "unknown"
+    },
+    {
+     "n": 5,
+     "quote": "The bots will keep giving standard customer service response on loop to frustrate you.",
+     "source": "appstore",
+     "category": "salon_women"
+    },
+    {
+     "n": 6,
+     "quote": "If they cancel at last moment, nothing just we do the work.",
+     "source": "appstore",
+     "category": "instahelp"
+    },
+    {
+     "n": 7,
+     "quote": "they asked to reschedule and the only slot available was of a day after, I ultimately had to cancel the booking",
+     "source": "play",
+     "category": "instahelp"
+    }
+   ],
+   "read": 12,
+   "cost": 0.00089304
+  }
+ ],
+ "classify": [
+  {
+   "name": "Professional didn't show up",
+   "text": "Booked a bathroom deep cleaning for Saturday 10am. Waited 2 hours, nobody came and the app just said 'partner reassigned'. Wasted my whole weekend, won't book again.",
+   "label": {
+    "is_uc_customer_experience": true,
+    "is_about_alternative_provider": false,
+    "service_category": "deep_cleaning",
+    "categories_mentioned": [
+     "deep_cleaning"
+    ],
+    "city": "unknown",
+    "city_tier": "unknown",
+    "household_type": [
+     "unknown"
+    ],
+    "acquisition_channel": "unknown",
+    "customer_tenure_hint": "unknown",
+    "journey_stage": [
+     "booking",
+     "service_delivery"
+    ],
+    "need_mode": "unknown",
+    "need_recurrence": "unknown",
+    "need_cadence": null,
+    "context_codes": [],
+    "life_event_type": null,
+    "experience_valence": "negative",
+    "repeat_signal": "will_not_repeat",
+    "is_redo_or_warranty_or_followup": false,
+    "repeat_drivers": [],
+    "non_repeat_drivers": [
+     "pro_behaviour_or_punctuality",
+     "last_minute_cancel_or_reschedule_without_notice"
+    ],
+    "alternatives_mentioned": [
+     "none"
+    ],
+    "competitor_names": [],
+    "post_service_expectations": [],
+    "evidence_quote": "Waited 2 hours, nobody came and the app just said 'partner reassigned'.",
+    "confidence": 0.85,
+    "rationale": "The booked bathroom deep cleaning never happened: no pro arrived after a 2-hour wait and the app reassigned the partner without notice, so the customer says they won't book again."
+   },
+   "themes": [
+    [
+     "v3:A00",
+     "Last-minute cancellations and no-shows",
+     "primary"
+    ],
+    [
+     "v3:A21",
+     "Professionals pressure customers for 5-star ratings",
+     "primary"
+    ],
+    [
+     "v3:A04",
+     "Cleaning done poorly, skipped, or billed without delivery",
+     "related"
+    ]
+   ],
+   "quote_verified": true,
+   "redacted_text": "Booked a bathroom deep cleaning for Saturday 10am. Waited 2 hours, nobody came and the app just said 'partner reassigned'. Wasted my whole weekend, won't book again.",
+   "cost": 0.0013246500000000001
+  },
+  {
+   "name": "Happy, but uses a local now",
+   "text": "The AC service was honestly very good and the technician was polite. But next time I just called the local AC guy from our society group, he charges less and comes the same day.",
+   "label": {
+    "is_uc_customer_experience": true,
+    "is_about_alternative_provider": true,
+    "service_category": "ac_appliance_repair",
+    "categories_mentioned": [
+     "ac_appliance_repair"
+    ],
+    "city": "unknown",
+    "city_tier": "unknown",
+    "household_type": [
+     "unknown"
+    ],
+    "acquisition_channel": "unknown",
+    "customer_tenure_hint": "first_time",
+    "journey_stage": [
+     "service_delivery",
+     "post_service",
+     "next_need"
+    ],
+    "need_mode": "unknown",
+    "need_recurrence": "unknown",
+    "need_cadence": null,
+    "context_codes": [],
+    "life_event_type": null,
+    "experience_valence": "positive",
+    "repeat_signal": "switched_to_alternative",
+    "is_redo_or_warranty_or_followup": false,
+    "repeat_drivers": [],
+    "non_repeat_drivers": [
+     "price_perceived_high",
+     "went_to_local_provider",
+     "built_own_local_network"
+    ],
+    "alternatives_mentioned": [
+     "neighbour_or_society_group",
+     "local_vendor"
+    ],
+    "competitor_names": [],
+    "post_service_expectations": [],
+    "evidence_quote": "But next time I just called the local AC guy from our society group, he charges less and comes the same day.",
+    "confidence": 0.8,
+    "rationale": "The reviewer liked the UC AC service and technician but plans to switch to a cheaper, same-day local AC technician from their society group next time."
+   },
+   "themes": [
+    [
+     "v3:A05",
+     "Prices and hidden charges feel high versus local providers",
+     "primary"
+    ],
+    [
+     "v3:C03",
+     "Off-app: known providers, or pros asking for direct booking",
+     "primary"
+    ],
+    [
+     "v3:C04",
+     "Prefer cheaper local vendors over UC",
+     "primary"
+    ]
+   ],
+   "quote_verified": true,
+   "redacted_text": "The AC service was honestly very good and the technician was polite. But next time I just called the local AC guy from our society group, he charges less and comes the same day.",
+   "cost": 0.0007229
+  },
+  {
+   "name": "Loyal salon customer",
+   "text": "I have been booking the same beautician through the app every month for two years. Always on time, hygienic, and I don't have to go anywhere. Will keep using it.",
+   "label": {
+    "is_uc_customer_experience": true,
+    "is_about_alternative_provider": false,
+    "service_category": "salon_women",
+    "categories_mentioned": [
+     "salon_women"
+    ],
+    "city": "unknown",
+    "city_tier": "unknown",
+    "household_type": [
+     "unknown"
+    ],
+    "acquisition_channel": "unknown",
+    "customer_tenure_hint": "long_term",
+    "journey_stage": [
+     "post_service",
+     "next_need"
+    ],
+    "need_mode": "planned_or_recurring",
+    "need_recurrence": "recurring",
+    "need_cadence": "every month",
+    "context_codes": [],
+    "life_event_type": null,
+    "experience_valence": "positive",
+    "repeat_signal": "repeated",
+    "is_redo_or_warranty_or_followup": false,
+    "repeat_drivers": [
+     "trusted_or_same_pro",
+     "convenience_or_speed",
+     "safety_hygiene_trust",
+     "reminder_or_habit"
+    ],
+    "non_repeat_drivers": [],
+    "alternatives_mentioned": [
+     "none"
+    ],
+    "competitor_names": [],
+    "post_service_expectations": [
+     "same_pro_next_time"
+    ],
+    "evidence_quote": "I have been booking the same beautician through the app every month for two years",
+    "confidence": 0.9,
+    "rationale": "A customer of two years books the same beautician monthly through the app, citing punctuality, hygiene and convenience, and says they will keep using it."
+   },
+   "themes": [],
+   "quote_verified": true,
+   "redacted_text": "I have been booking the same beautician through the app every month for two years. Always on time, hygienic, and I don't have to go anywhere. Will keep using it.",
+   "cost": 0.0005106
+  }
+ ]
+}

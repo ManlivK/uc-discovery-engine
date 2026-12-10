@@ -1,0 +1,10 @@
+# Local-only pipeline dependencies (Milestone 5 themes). NOT needed by the deployed Streamlit app, which reads stored
+# theme results from DuckDB. Install on the machine that runs the pipeline:
+#   python -m uv pip install --python .venv/Scripts/python.exe -r requirements-pipeline.txt
+# CPU-only PyTorch keeps the install smaller.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+sentence-transformers>=3.0
+umap-learn>=0.5.6
+bertopic>=0.16
+scikit-learn>=1.4

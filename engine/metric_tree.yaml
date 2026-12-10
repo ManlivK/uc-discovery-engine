@@ -1,0 +1,68 @@
+# Metric decomposition (spec Section 9). Owner-editable. `leverage` is the default metric_leverage weight used in
+# Milestone 6 opportunity scoring (editable in the UI there).
+# ASSUMPTION (owner-approved starting point, 2026-12-04): leverage weights are editable judgement calls, not measured.
+metric: 90-day repeat rate
+nodes:
+  N1:
+    display_name: "1. A first booking that counts"
+    plain_description: "A completed booking in a core service (not InstaHelp) that starts the 90-day clock."
+    name: Eligible anchor
+    definition: Core category, completed, not InstaHelp.
+    customer_side_controllable: no
+    leverage: 0
+  N2:
+    display_name: "2. The first job went well"
+    plain_description: "No redo, warranty claim or refund was needed."
+    name: Anchor resolved cleanly
+    definition: No redo / warranty / refund outcome.
+    customer_side_controllable: partial
+    leverage: 0.6
+  N3:
+    display_name: "3. A new need comes up"
+    plain_description: "The customer needs the same or another service within 90 days."
+    name: A new need arises within 90 days
+    definition: Same or different category; category cadence and seasonality.
+    customer_side_controllable: no
+    leverage: 0.4
+  N4:
+    display_name: "4. They notice it's time"
+    plain_description: "The customer realises they need the service now, rather than putting it off."
+    name: Customer recognises the need and its timing
+    definition: Planned vs reactive vs deferred.
+    customer_side_controllable: yes
+    leverage: 1.0
+  N5:
+    display_name: "5. They think of Urban Company"
+    plain_description: "Urban Company comes to mind for that need."
+    name: UC is recalled / considered
+    definition: Top-of-mind, cross-category awareness.
+    customer_side_controllable: yes
+    leverage: 1.0
+  N6:
+    display_name: "6. They choose Urban Company"
+    plain_description: "They pick Urban Company over a local provider, their own help, or doing it themselves."
+    name: UC is chosen over alternatives
+    definition: Local vendor, same pro direct, society group, own help, DIY.
+    customer_side_controllable: partial
+    leverage: 0.9
+  N7:
+    display_name: "7. The booking goes through"
+    plain_description: "A slot is available, the app works and nobody cancels."
+    name: The booking is completed
+    definition: Slot availability, app friction, cancellation.
+    customer_side_controllable: yes
+    leverage: 0.8
+
+# Opportunity scoring (Milestone 6). All values are editable assumptions; the Opportunity Matrix page has sliders.
+#   score = reach^a x metric_leverage^b x controllability^c x evidence_confidence^d x (0 if constraint_flag else 1)
+scoring:
+  exponents: {reach: 1.0, leverage: 1.0, controllability: 1.0, confidence: 1.0}
+  leverage_rule: max            # a theme's leverage = the highest weight among the metric nodes of its code
+  controllability: {"yes": 1.0, "partial": 0.5, "no": 0.0}
+  evidence_confidence:          # weighted sum, each part in 0..1
+    breadth: 0.4                # distinct sources with >= 3 members, capped at 3, / 3
+    neutral_share: 0.3          # share of members from neutral sources (non-brand YouTube, Reddit, 4-5 star reviews)
+    quote_verified: 0.3         # share of members whose evidence quote verified verbatim
+  min_n: 10                     # cells with fewer items are suppressed (not shown)
+  balanced_min_n: 30            # a source joins the source-balanced ALL only with >= 30 non-repeat items
+  sensitivity_pct: 0.2          # +/- 20% one-at-a-time and joint random perturbation

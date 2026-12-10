@@ -1,0 +1,96 @@
+# Owner-written short answers (2026-12-10). Numbers checked against the computed evidence; base/number fixes made by
+# the engine check are listed under `fixes`. Loaded with: python -m engine.short_answers --owner
+# `implication` = "What this means for repeat bookings"; `cant_show` = "What public reviews can't show";
+# `confidence_reason` = the confidence line, rewritten from the current numbers (the stored one predates the
+# creator-reply exclusion). The confidence level itself (high / medium / low) is unchanged.
+answers:
+  Q1:
+    short_answer: 'Most reviews don''t describe what happens after a job. The ones that do want someone to stay reachable:
+      a follow-up call and clear warranty terms are the most common asks (5% of 3,653 reviews each).'
+    cant_show: 'Whether a follow-up call or clearer warranty terms would actually make people book again: reviews show
+      what people ask for, not what changes what they do.'
+    confidence_reason: Based on 3,653 reviews from six sources, but only 853 of them (23%) say anything about what happens
+      after a job, and Google Play reviews lean towards complaints.
+    implication: Follow-up calls and clear warranty terms are what reviewers most often ask for after a job (5% each);
+      public reviews can't show whether they would bring customers back.
+  Q2:
+    short_answer: 'Most bookings are reactive: something breaks, then people book (57% of the 465 reviews that say how
+      the need arose; 7% of all reviews). Planned or recurring bookings are fewer (5%), and putting a job off is too
+      rare to count. Reviews almost never say how people decide it is time, so public reviews can''t measure this.'
+    cant_show: 'How people decide a service is due, and how often they put it off: almost no review describes that moment.'
+    confidence_reason: Only 465 of 3,653 reviews (13%) say how the need arose, and Google Play reviews lean towards complaints.
+    fixes:
+    - 'Base: ''(7% of reviews)'' cannot support ''most''; reactive is 57% of the 465 reviews that say how the need arose
+      (7% of all reviews).'
+    implication: Among reviews that say how the need arose, a breakdown is the more common trigger (57%); planned or
+      recurring servicing, the moment a timely prompt could reach, is the smaller group (5% of all reviews).
+  Q3:
+    short_answer: When people don't use Urban Company, the most-named options are local vendors (136 reviews) and rival
+      apps (105). Doing it yourself shows up mainly in home-service YouTube comments (35%), partly because of what we
+      searched for.
+    implication: The most-named alternatives are local vendors and rival apps; doing it yourself appears mainly in home-service
+      YouTube comments.
+    cant_show: 'What lapsed customers actually switched to and how often they use it: reviews show what people name,
+      not what they do.'
+    confidence_reason: Several sources agree on local vendors and rival apps, but only 376 of 3,653 reviews (10%) name
+      any alternative, and the Reddit sample (42 reviews) is small.
+  Q4:
+    short_answer: 'People who didn''t or won''t return, or switched (879 reviews), most often describe one bad moment:
+      the professional was late, rude or didn''t come (43% of such reviews), or support and refunds failed (35%). People
+      who return mostly praise consistent quality (47% of 236). Reviews over-represent complaints: after bias correction
+      only 7.3% of Google Play reviews describe something going wrong with the service as a reason.'
+    cant_show: Whether one bad visit or an unresolved complaint was the real turning point for the people who left.
+    confidence_reason: 879 reviews on the not-coming-back side and 236 on the coming-back side; Google Play leans towards
+      complaints, and Reddit (42 reviews) and Trustpilot (14) are small.
+    fixes:
+    - 'Base: 43% and 35% are of the 879 reviews that didn''t or won''t return or switched, not only ''say they won''t
+      return'' (770).'
+    - 'Base: the bias-corrected 7% is the share naming something going wrong with the service as a reason, not a ''bad
+      experience'' in general.'
+    implication: The most common complaints from people who didn't come back are about the professional's behaviour or
+      punctuality and about support or refunds; after bias correction only 7.3% of Google Play reviews describe something
+      going wrong with the service.
+  Q5:
+    short_answer: Outside the app, people use local vendors (4% of reviews), house help and their own contacts. Most
+      people who leave never say where they go.
+    implication: 'Few reviews name an off-app option: local vendors are named most (4% of reviews), and 83% of people
+      who leave don''t say where they go.'
+    cant_show: 'Where most people who leave actually go: 83% of them name no alternative.'
+    confidence_reason: Local vendors and house help appear across several sources, but the counts are small (136 and
+      30 reviews), and 83% of people who leave name no alternative.
+  Q6:
+    short_answer: Returners talk about reliable quality and ease. Leavers in reviews talk about a bad moment with the
+      professional or support. The satisfied customer who simply doesn't come back is almost invisible in reviews, which
+      can't measure that group.
+    cant_show: 'Why satisfied customers stop booking: they rarely write a review about it.'
+    confidence_reason: Based on 879 reviews from people who didn't come back and 236 from people who did, mostly app
+      reviews, which lean towards complaints.
+    implication: Returners most often praise consistent quality (47%); leavers most often complain about the professional
+      or support, but after bias correction only 7.3% of Google Play reviews describe something going wrong with the
+      service.
+  Q7:
+    short_answer: Differences show only by service. InstaHelp has the highest price share of any service (42% of 404
+      reviews); water purifier and carpentry have the highest share of things going wrong (62% each). City, household
+      and how people found Urban Company are too thin to compare.
+    cant_show: 'How city, household type or the way people found Urban Company changes rebooking: reviews rarely state
+      these.'
+    confidence_reason: Service differences rest on 13 to 451 reviews per service; city size is known for only 117 reviews,
+      household type for 76 and how people found Urban Company for 36.
+    implication: 'Only differences by service are reliable: InstaHelp reviews raise price most often (42%), and water
+      purifier and carpentry reviews raise things going wrong most often (62%); city, household and channel are too thin
+      to act on.'
+  Q8:
+    short_answer: 'Three needs recur: a human you can reach, follow-through after the job (a follow-up call and warranty
+      clarity, 5% each), and bookings that happen as planned (last-minute cancellations are 16% of reviews that give
+      a reason). A reminder at the right time is almost never mentioned (28 reviews ask for one; only 2 say a reminder
+      brought them back): a gap reviews can''t measure.'
+    cant_show: Whether a timely reminder, or an easier way to reach a person, would bring people back.
+    confidence_reason: These needs recur across several sources, but follow-up calls and warranty clarity are each mentioned
+      in about 5% of reviews, and Google Play leans towards complaints.
+    fixes:
+    - 'Base: 16% is of reviews that give a reason (bias-adjusted), not of reasons given.'
+    - 'Number: 28 reviews ask for a reminder for the next service; 2 is only the reviews saying a reminder brought them
+      back.'
+    implication: 'The needs reviewers name are customer-side: a person they can reach, follow-through after the job (5%
+      each for follow-up calls and warranty clarity) and bookings that happen as planned (cancellations: 16% of reviews
+      that give a reason); reminders are rarely mentioned (28 ask for one).'

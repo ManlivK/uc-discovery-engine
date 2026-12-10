@@ -1,0 +1,811 @@
+# UC Repeat-Booking codebook (Milestone 4). Owner-editable.
+# Changing definitions, codes or few-shot examples => bump `version` (labels are cached per prompt version).
+# Changing only node / controllability / lever / constraint mappings does NOT need re-labelling: those are joined
+# from this file at analysis time.
+#
+# Per code:
+#   nodes                       metric-tree nodes (engine/metric_tree.yaml) the code affects
+#   customer_side_controllable  yes | partial | no
+#   customer_side_lever         what UC could do from the customer side (no pricing/discount/membership/pro-pay change)
+#   constraint_flag             true when the real fix needs pricing, discounts, memberships or professional
+#                               pay/management changes (scoring multiplier 0). Owner decision 2026-12-04: flagged for
+#                               price_perceived_high, quality_issue, pro_behaviour_or_punctuality, damage_or_safety,
+#                               slot_or_availability_issue, festive_or_peak_unavailability. Their levers start with
+#                               "none" or "partial only:" (mitigations that do not fix the root cause).
+#   aliases                     spec (Section 7) names merged into this code, for traceability
+#   driver_group                experience_failure | fulfilment_failure | nothing_went_wrong | price | other |
+#                               out_of_scope (tracked and counted, never ranked as an opportunity)
+#   rank_as_opportunity         default true; false for out_of_scope codes
+#   added_in                    codebook version that introduced the code (codebook-v2 codes come from Milestone 5
+#                               theme review, 2026-12-04)
+#                               (owner decision 2026-12-04; used by every later milestone). The older `group` key
+#                               (experience / not_experience) is kept only for the Milestone 4 calibration record.
+
+version: codebook-v2
+prompt_version: label-v2     # prompt for any NEW labelling (includes the codebook-v2 codes)
+labels_in_use: label-v1      # stored labels used by analysis (made with codebook-v1). New v2 codes are assigned
+                             # through accepted themes until items are re-labelled.
+
+enums:
+  service_category: [deep_cleaning, regular_cleaning, instahelp, ac_appliance_repair, plumbing, electrical, carpentry,
+                     salon_women, salon_spa_men, pest_control, painting, water_purifier, other, unknown]
+  # instahelp = UC's quick-service housekeeping (InstaHelp). It can NOT be an anchor booking but DOES count as a repeat.
+  city_tier: [metro, tier2, unknown]
+  household_type: [family_with_kids, working_couple, single_or_flatmates, elderly_parents, new_to_city_or_new_home,
+                   tenant, owner, has_regular_domestic_help, unknown]
+  acquisition_channel: [search, social_ad, friend_or_family_referral, app_store, offline_or_word_of_mouth,
+                        corporate_or_society_tieup, unknown]
+  customer_tenure_hint: [first_time, repeat, long_term, lapsed, unknown]
+  journey_stage: [need_trigger, search_and_choice, booking, service_delivery, post_service, next_need]
+  need_mode: [planned_or_recurring, reactive_breakdown, deferred_or_avoided, unknown]
+  need_recurrence: [one_off, recurring, seasonal, unknown]
+  life_event_type: [moving_home, new_baby, festival, guests, renovation, other]
+  experience_valence: [positive, neutral, negative, mixed, not_applicable]
+  repeat_signal: [repeated, will_repeat, did_not_repeat, will_not_repeat, switched_to_alternative, one_time_need, unknown]
+  alternatives_mentioned: [local_vendor, same_pro_direct, neighbour_or_society_group, family_or_friend, maid_or_driver,
+                           building_maintenance, justdial_or_listing, competitor_app, diy, none]
+
+field_notes:
+  is_redo_or_warranty_or_followup: >-
+    true when the later visit the item mentions is a redo, a warranty or complaint revisit, a refund dispute, or a
+    scheduled follow-up session of the same job (e.g. pest control 2nd session). Such visits NEVER count as a
+    repeat: repeat_signal must not be repeated/will_repeat because of them.
+  need_cadence: verbatim cadence if stated (e.g. "every 3 months", "before Diwali"), else null.
+  categories_mentioned: every service category the item talks about (for cross-category analysis).
+  customer_tenure_hint: first_time = first use; repeat = has used 2+ times; long_term = years of use / "always use";
+    lapsed = used before but stopped; unknown otherwise.
+
+non_repeat_drivers:
+  # ---- experience-driven
+  quality_issue:
+    display_name: "The work was poor or had to be redone"
+    plain_description: "The job itself was badly done, left incomplete, or needed a redo."
+    driver_group: experience_failure
+    group: experience
+    definition: The work itself was poor, incomplete or had to be redone.
+    nodes: [N2]
+    customer_side_controllable: partial
+    customer_side_lever: "partial only: set clear expectations and a one-tap redo/complaint path at job completion"
+    constraint_flag: true
+  pro_behaviour_or_punctuality:
+    display_name: "The professional was late, rude or didn't show"
+    plain_description: "The professional came late, behaved badly, rushed, upsold or never arrived."
+    driver_group: experience_failure
+    group: experience
+    definition: Professional was late, rude, rushed, upsold, or did not show up.
+    nodes: [N2]
+    customer_side_controllable: partial
+    customer_side_lever: "partial only: live ETA, easy reschedule and instant replacement when a pro is late or no-show"
+    constraint_flag: true
+  damage_or_safety:
+    display_name: "Damage, theft or a safety worry"
+    plain_description: "Something was damaged or stolen, or the customer felt unsafe or unhygienic."
+    driver_group: experience_failure
+    group: experience
+    definition: Property damage, theft, hygiene or personal-safety concern.
+    nodes: [N2]
+    customer_side_controllable: partial
+    customer_side_lever: "partial only: visible safety/verification info and a fast, clear damage-claim flow"
+    constraint_flag: true
+  support_or_refund_pain:
+    display_name: "Support was slow or a refund dragged on"
+    plain_description: "They reached customer support, but it was slow, unhelpful, or a refund fight dragged on."
+    driver_group: experience_failure
+    group: experience
+    definition: Support reached but slow, unhelpful, or a refund/charge dispute dragged on.
+    boundary: use support_unreachable_or_chat_loop when the customer could not reach a human at all.
+    nodes: [N2]
+    customer_side_controllable: yes
+    customer_side_lever: transparent refund status and resolution timelines in the app
+    constraint_flag: false
+  support_unreachable_or_chat_loop:
+    display_name: "Couldn't reach a human at support"
+    plain_description: "Stuck in chatbot loops, no helpline, no callback."
+    driver_group: experience_failure
+    group: experience
+    definition: Could not reach a human; stuck in bot/chat loops; no callback.
+    nodes: [N2]
+    customer_side_controllable: yes
+    customer_side_lever: a clear 'talk to a person' button after two unhelpful chatbot replies, plus a promised callback time
+    constraint_flag: false
+  post_service_failure_or_after_sales:
+    display_name: "The fix broke again later"
+    plain_description: "The repair failed after the visit, or after-sales help was poor."
+    driver_group: experience_failure
+    group: experience
+    definition: The fix failed later (after the visit or after warranty), or after-sales support for a product/service was poor.
+    nodes: [N2]
+    customer_side_controllable: partial
+    customer_side_lever: proactive check-in after the job and clear warranty/after-sales steps
+    constraint_flag: false
+  failed_cross_category_trial:
+    display_name: "A bad first try in a new service"
+    plain_description: "Happy with one service, but a bad first try in another put them off."
+    driver_group: experience_failure
+    group: experience
+    definition: Loyal in one category but a bad first try in a new category put them off that category (or UC).
+    nodes: [N2, N5]
+    customer_side_controllable: partial
+    customer_side_lever: guide first-try choice (top-rated pro, expectations)
+    constraint_flag: false
+  language_or_communication_mismatch:
+    display_name: "Couldn't communicate with the professional"
+    plain_description: "Language or instructions got lost between the customer and the professional or support."
+    driver_group: nothing_went_wrong
+    group: experience
+    definition: Could not communicate with the pro or support (language, instructions not understood).
+    nodes: [N2]
+    customer_side_controllable: partial
+    customer_side_lever: customer states preference / prepares job brief
+    constraint_flag: false
+  price_perceived_high:
+    display_name: "It felt too expensive"
+    plain_description: "Prices, fees or charges felt too high compared with other options."
+    driver_group: price
+    group: experience
+    definition: Price, fees or charges felt too high or unfair versus alternatives.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: none without changing prices (value explanation only)
+    constraint_flag: true
+  # ---- not experience-driven (prioritise)
+  need_is_infrequent_or_seasonal:
+    display_name: "They just didn't need it again soon"
+    plain_description: "The need comes back yearly, seasonally, or only once."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: The need simply does not come back within months (yearly, seasonal, one-off).
+    nodes: [N3]
+    customer_side_controllable: no
+    customer_side_lever: none (need timing is outside UC's control; see cross-category codes)
+    constraint_flag: false
+  no_reminder_or_prompt:
+    display_name: "Nothing reminded them"
+    plain_description: "They would have booked again, but nothing reminded them and they forgot."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Would have rebooked but nothing reminded them; forgot.
+    nodes: [N4]
+    customer_side_controllable: yes
+    customer_side_lever: due-date reminders based on the service's cadence
+    constraint_flag: false
+  unclear_when_service_is_due:
+    display_name: "Didn't know when it was due again"
+    plain_description: "Not sure when the service is next needed (for example, when an AC needs servicing)."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Does not know when the service is next needed (e.g. AC service interval).
+    nodes: [N4]
+    customer_side_controllable: yes
+    customer_side_lever: tell the customer when the next service is due at job completion
+    constraint_flag: false
+  did_not_think_of_uc_for_next_need:
+    display_name: "Didn't think of Urban Company next time"
+    plain_description: "Had a new need, but Urban Company didn't come to mind."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Had a new need but UC did not come to mind.
+    nodes: [N5]
+    customer_side_controllable: yes
+    customer_side_lever: contextual cross-category prompts after a completed job
+    constraint_flag: false
+  unaware_uc_offers_that_category:
+    display_name: "Didn't know Urban Company offers it"
+    plain_description: "Didn't know Urban Company offers the service they needed."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Did not know UC offers the category they needed.
+    nodes: [N5]
+    customer_side_controllable: yes
+    customer_side_lever: category discovery in app and post-service touchpoints
+    constraint_flag: false
+  category_narrowing:
+    display_name: "Only uses Urban Company for one thing"
+    plain_description: "Uses Urban Company for one service (e.g. salon) and goes elsewhere for others."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Uses UC only for one category (e.g. only salon/massage) and avoids it for others.
+    nodes: [N5]
+    customer_side_controllable: yes
+    customer_side_lever: low-risk introductions to a second category (guided first try)
+    constraint_flag: false
+  uc_seen_as_premium_or_special_occasion_only:
+    display_name: "Seen as only for special occasions"
+    plain_description: "Thinks Urban Company is too premium for everyday needs."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Sees UC as for special occasions or too premium for routine needs.
+    nodes: [N5]
+    customer_side_controllable: partial
+    customer_side_lever: show routine-use cases and everyday SKUs (positioning, not price)
+    constraint_flag: false
+  built_own_local_network:
+    display_name: "Found their own local people"
+    plain_description: "Finds help through neighbours, guards, society WhatsApp groups or saved numbers."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Finds providers through their own network (neighbours, guards, society/WhatsApp groups, saved numbers,
+      in-house apartment staff, local hardware stores).
+    boundary: the mechanism; use went_to_local_provider for the outcome when both apply.
+    aliases: [society_or_neighbour_recommendation, building_maintenance_handles_it]
+    nodes: [N5, N6]
+    customer_side_controllable: partial
+    customer_side_lever: make UC the easiest saved option (saved pros, society-level visibility)
+    constraint_flag: false
+  has_regular_help_or_own_vendor:
+    display_name: "Already has a maid or regular person"
+    plain_description: "A maid, driver or their own regular vendor covers the need."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Has a regular maid, driver or own vendor who covers the need.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: position UC for tasks regular help does not cover
+    constraint_flag: false
+  went_to_local_provider:
+    display_name: "Used a local provider instead"
+    plain_description: "Hired a local or independent provider instead of Urban Company."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Used a local/independent provider instead of UC.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: match local flexibility on small, quick jobs
+    constraint_flag: false
+  contacted_same_pro_directly:
+    display_name: "Hired the same professional directly"
+    plain_description: "Called the Urban Company professional directly, outside the app."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Hired a UC professional directly off-app.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: rebook favourite professional in-app
+    constraint_flag: false
+  wants_same_or_chosen_professional:
+    display_name: "Wanted to pick their professional"
+    plain_description: "Wanted the same professional again, or to choose who comes."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Wants to rebook or pick a specific professional.
+    aliases: [trust_in_new_pro_each_time]
+    nodes: [N6, N7]
+    customer_side_controllable: yes
+    customer_side_lever: customer states preference / prepares job brief
+    constraint_flag: false
+  rigid_scope_vs_flexible_local:
+    display_name: "Urban Company 'won't do that' but a local will"
+    plain_description: "Fixed service packages don't cover the extra or custom work a local person will do."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: UC "won't do this" (fixed scope/SKU) while a local provider does extra or custom work.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: let customers describe add-on tasks before booking
+    constraint_flag: false
+  small_job_below_minimum:
+    display_name: "Too small a job to book"
+    plain_description: "The job is too small to be worth a minimum charge or visit fee."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Job too small to be worth a UC booking (minimum charge, visit fee).
+    nodes: [N6, N7]
+    customer_side_controllable: partial
+    customer_side_lever: help customer bundle small jobs into one booking
+    constraint_flag: false
+  diy:
+    display_name: "Did it themselves"
+    plain_description: "Did the job on their own instead of hiring anyone."
+    driver_group: nothing_went_wrong
+    group: not_experience
+    definition: Does the task themselves instead of hiring anyone.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: offer the parts of the job customers cannot easily do themselves
+    constraint_flag: false
+  slot_or_availability_issue:
+    display_name: "No slot or professional available"
+    plain_description: "No time slot or professional when they needed one."
+    driver_group: fulfilment_failure
+    group: not_experience
+    definition: No slot or pro available when needed (outside festive peaks).
+    nodes: [N7]
+    customer_side_controllable: partial
+    customer_side_lever: "partial only: suggest nearest alternative slots and waitlist alerts"
+    constraint_flag: true
+  festive_or_peak_unavailability:
+    display_name: "Fully booked at festivals or peak season"
+    plain_description: "Nothing available around Diwali cleaning, summer AC season and other peaks."
+    driver_group: fulfilment_failure
+    group: not_experience
+    definition: No availability around festivals or seasonal peaks (Diwali cleaning, summer AC).
+    nodes: [N7]
+    customer_side_controllable: partial
+    customer_side_lever: "partial only: pre-booking reminders before known peaks"
+    constraint_flag: true
+  service_not_available_in_city:
+    display_name: "Not offered where they live"
+    plain_description: "The service isn't available in their city or area."
+    driver_group: fulfilment_failure
+    group: not_experience
+    definition: Service or category not offered in their city or area.
+    nodes: [N7, N1]
+    customer_side_controllable: no
+    customer_side_lever: none (coverage decision)
+    constraint_flag: false
+  app_or_booking_friction:
+    display_name: "The app or booking got in the way"
+    plain_description: "App bugs, confusing booking, payment or rescheduling problems."
+    driver_group: fulfilment_failure
+    group: not_experience
+    definition: App bugs, confusing booking, payment or rescheduling friction.
+    nodes: [N7]
+    customer_side_controllable: yes
+    customer_side_lever: fix the specific app/booking friction
+    constraint_flag: false
+  last_minute_cancel_or_reschedule_without_notice:
+    display_name: "Cancelled or moved at the last minute"
+    plain_description: "Urban Company or the professional cancelled or rescheduled without warning."
+    driver_group: fulfilment_failure
+    group: not_experience
+    added_in: codebook-v2
+    definition: UC or the professional cancelled or rescheduled the booking at the last minute without notice or consent.
+    boundary: use pro_behaviour_or_punctuality when the professional came late or did not show for a confirmed slot.
+    aliases: [last_minute_cancel_or_reschedule_without_notice (theme A02), unilateral_cancellation_or_intrusive_policy (theme B06)]
+    nodes: [N7]
+    customer_side_controllable: yes
+    customer_side_lever: confirm or offer alternatives before any change; never reschedule without customer consent
+    constraint_flag: false
+  distrust_or_scam_perception:
+    display_name: "Thinks Urban Company is a scam"
+    plain_description: "Sees Urban Company as a scam or cheat, or warns others away."
+    driver_group: experience_failure
+    group: experience
+    added_in: codebook-v2
+    definition: Sees UC as a scam, fraud or cheating company, or warns others away, with or without a specific incident.
+    aliases: [perceived_scam_or_fraud (theme A15), general_distrust_or_brand_warning (theme B00), scam_or_fraud_perception (theme B03)]
+    nodes: [N5, N6]
+    customer_side_controllable: partial
+    customer_side_lever: transparent pricing breakdowns, visible guarantees and fast public resolution of complaints
+    constraint_flag: false
+  paid_but_not_delivered:
+    display_name: "Paid but didn't get the service"
+    plain_description: "Charged (or charged extra) but the promised service or benefit never came."
+    driver_group: fulfilment_failure      # owner change 2026-12-04 (was experience_failure)
+    group: experience
+    added_in: codebook-v2
+    definition: Paid (or was charged or billed extra) but the promised service, product or benefit was not delivered.
+    aliases: [paid_but_promise_not_delivered (theme B04), charged_without_service_delivered (theme A23), overbilling part of theme B07]
+    nodes: [N2]
+    customer_side_controllable: yes
+    customer_side_lever: automatic refund when a job is not delivered; itemised bill confirmation in the app
+    constraint_flag: false
+  product_purchase_dissatisfaction:
+    display_name: "Unhappy with an Urban Company product"
+    plain_description: "Disappointed with a product they bought, such as the Native water purifier."
+    driver_group: experience_failure
+    group: experience
+    added_in: codebook-v2
+    definition: Dissatisfied with a UC Native product itself (e.g. water purifier, smart lock) as a purchase - quality, performance, delivery or installation of the product.
+    boundary: use post_service_failure_or_after_sales when the complaint is about the service/repair visit, not the product.
+    aliases: [product_purchase_dissatisfaction (theme v2:B01)]
+    nodes: [N2, N6]
+    customer_side_controllable: partial
+    customer_side_lever: honest product specs, proactive installation scheduling and clear warranty steps
+    constraint_flag: false
+  instahelp_promise_unmet:
+    display_name: "InstaHelp didn't deliver"
+    plain_description: "The instant-help service didn't send help, or packs and minutes weren't honoured."
+    driver_group: fulfilment_failure
+    group: not_experience
+    added_in: codebook-v2
+    definition: InstaHelp (instant help / insta packs) did not deliver what it promised - no help arrived, packs or minutes not honoured, instant availability not real.
+    aliases: [instahelp_promise_unmet (theme v2:B02)]
+    nodes: [N7]
+    customer_side_controllable: yes
+    customer_side_lever: show real-time availability before purchase; auto-credit unmet packs
+    constraint_flag: false
+  service_scope_misrepresented:
+    display_name: "Got less than what was booked"
+    plain_description: "What was delivered didn't match what the booking described."
+    driver_group: fulfilment_failure
+    group: not_experience
+    added_in: codebook-v2
+    definition: What was delivered differs from the scope the booking described (items excluded, steps skipped, a different service than booked).
+    boundary: use rigid_scope_vs_flexible_local when the scope was clear but UC will not do extra work.
+    aliases: [service_scope_misrepresented (theme v3:B01)]
+    nodes: [N2, N7]
+    customer_side_controllable: yes
+    customer_side_lever: show exactly what is and is not included before booking; confirm scope at job start
+    constraint_flag: false
+  unfair_payment_or_cancellation_terms:
+    display_name: "Unfair fees or cancellation rules"
+    plain_description: "Cancellation fees, deductions or penalties felt unfair."
+    driver_group: price
+    group: experience
+    added_in: codebook-v2
+    definition: Payment, cancellation or penalty terms felt unfair (fees for UC-side cancellations, deductions, penalties).
+    aliases: [unfair_payment_or_cancellation_terms (theme v3:B04)]
+    nodes: [N6, N7]
+    customer_side_controllable: partial
+    customer_side_lever: "partial only: state fees before booking and waive them when UC cancels (the terms themselves are pricing)"
+    constraint_flag: true   # owner confirmed 2026-12-04
+  opaque_terms_or_charges:
+    display_name: "Hidden rules or unclear charges"
+    plain_description: "Rules, exclusions, offers or charges weren't made clear upfront."
+    driver_group: price
+    group: experience
+    added_in: codebook-v2
+    definition: Rules, exclusions, promotions or charges were undisclosed or unclear (hidden rules, misleading offers, parts markup, unclear exclusions).
+    aliases: [opaque_policies_or_misleading_communication (theme v3:B07), unclear_scope_or_parts_markup (theme v3:B08)]
+    nodes: [N6]
+    customer_side_controllable: yes
+    customer_side_lever: itemised, upfront disclosure of rules, exclusions, parts prices and offer terms
+    constraint_flag: false
+  partner_welfare_concern:
+    display_name: "Worried about how professionals are treated"
+    plain_description: "Concern about professionals' pay, penalties or working conditions."
+    driver_group: out_of_scope
+    group: other
+    added_in: codebook-v2
+    rank_as_opportunity: false
+    definition: Concern about how UC treats its professionals (pay, penalties, working hours, partner accounts).
+    aliases: [partner-welfare part of theme B07 (overbilling_or_partner_exploitation)]
+    nodes: []
+    customer_side_controllable: no
+    customer_side_lever: none (out of scope - professional pay and management)
+    constraint_flag: false
+  other_emergent:
+    display_name: "Another reason"
+    plain_description: "A reason for not coming back that isn't in the list."
+    driver_group: other
+    group: other
+    definition: A non-repeat reason not covered above (describe it in the rationale). Feeds Milestone 5 themes.
+    nodes: []
+    customer_side_controllable: unknown
+    customer_side_lever: to be decided in theme review
+    constraint_flag: false
+
+repeat_drivers:
+  consistent_quality:
+    display_name: "The work is reliably good"
+    plain_description: "They come back because the job is done well every time."
+    definition: Came back because the work was reliably good.
+    nodes: [N2]
+    customer_side_controllable: partial
+    customer_side_lever: protect and showcase consistent quality
+  trusted_or_same_pro:
+    display_name: "A professional they trust"
+    plain_description: "They come back for the same, trusted professional."
+    definition: Came back for a trusted or the same professional.
+    nodes: [N6]
+    customer_side_controllable: yes
+    customer_side_lever: rebook favourite professional in-app
+  convenience_or_speed:
+    display_name: "It's easy and quick"
+    plain_description: "Booking is easy and the service is fast and on time."
+    definition: Easy, fast, instant or on-time service.
+    nodes: [N7]
+    customer_side_controllable: yes
+    customer_side_lever: keep booking fast; promote instant slots
+  one_app_many_categories:
+    display_name: "Many services in one app"
+    plain_description: "One app covers lots of different household services."
+    definition: Uses UC because it covers many categories in one place.
+    nodes: [N5]
+    customer_side_controllable: yes
+    customer_side_lever: cross-category discovery
+  transparent_upfront_price:
+    display_name: "Clear prices upfront"
+    plain_description: "Fixed, upfront prices with no haggling."
+    definition: Clear, fixed, upfront prices (no haggling).
+    nodes: [N6]
+    customer_side_controllable: yes
+    customer_side_lever: keep price transparency visible
+  safety_hygiene_trust:
+    display_name: "Feels safe and hygienic"
+    plain_description: "Verified, hygienic professionals make them feel safe."
+    definition: Feels safe; verified, hygienic professionals.
+    nodes: [N6]
+    customer_side_controllable: yes
+    customer_side_lever: surface verification and hygiene
+  good_support_or_warranty_resolution:
+    display_name: "A problem was fixed well"
+    plain_description: "Support or warranty sorted out a problem, which built trust."
+    definition: A problem was resolved well (support, warranty), which built trust.
+    nodes: [N2]
+    customer_side_controllable: yes
+    customer_side_lever: fast, fair resolution
+  reminder_or_habit:
+    display_name: "A reminder or a routine"
+    plain_description: "A reminder, habit or routine brought them back."
+    definition: Rebooked due to a reminder, subscription-like habit, or routine.
+    nodes: [N4]
+    customer_side_controllable: yes
+    customer_side_lever: cadence-based reminders
+  no_good_local_alternative:
+    display_name: "No good local option"
+    plain_description: "No reliable local option, so Urban Company is the default."
+    definition: No reliable local option, so UC is the default.
+    nodes: [N6]
+    customer_side_controllable: partial
+    customer_side_lever: none needed (structural advantage)
+  other_emergent:
+    display_name: "Another reason"
+    plain_description: "A reason for coming back that isn't in the list."
+    definition: A repeat reason not covered above (describe it in the rationale).
+    nodes: []
+    customer_side_controllable: unknown
+    customer_side_lever: to be decided in theme review
+
+context_codes:
+  deterred_by_public_video_or_reputation:
+    display_name: "Put off by a viral video or news"
+    plain_description: "A viral video, news story or reputation put them off before booking."
+    definition: Put off UC by a viral video, news or public reputation (acquisition context, not a repeat driver).
+    added_in: codebook-v2
+    rank_as_opportunity: false
+    aliases: [deterred_by_public_video_or_reputation (theme v3:B05)]
+    nodes: [N5]
+    customer_side_controllable: partial
+    customer_side_lever: none for repeat (acquisition / brand context only)
+  life_event_trigger:
+    display_name: "A life event created the need"
+    plain_description: "Moving home, a new baby, a festival, guests or renovation."
+    definition: A life event triggered the need (moving home, new baby, festival, guests, renovation). Set life_event_type.
+    nodes: [N3]
+    customer_side_controllable: no
+    customer_side_lever: event-based prompts (moving, festivals)
+  booking_for_someone_else:
+    display_name: "Booking for someone else"
+    plain_description: "Booking for parents or family, often from another city."
+    definition: Booking for someone else (elderly parents, remote booking for family).
+    nodes: [N5, N7]
+    customer_side_controllable: yes
+    customer_side_lever: easy remote booking for family members
+
+# ---------------------------------------------------------------------------- plain-English display names
+# Used only by the app (never by prompts). One source of truth for every name a visitor sees.
+display:
+  fields:
+    is_uc_customer_experience:
+      display_name: "About their own Urban Company experience?"
+      plain_description: "Is the person describing a service they used themselves?"
+    service_category:
+      display_name: "Service"
+      plain_description: "Which household service the review is about."
+    experience_valence:
+      display_name: "How they felt"
+      plain_description: "Whether the experience was positive, negative, mixed or neutral."
+    repeat_signal:
+      display_name: "Will they come back?"
+      plain_description: "What the review says about booking again."
+    is_redo_or_warranty_or_followup:
+      display_name: "A redo or warranty visit?"
+      plain_description: "Whether the booking was a redo, warranty claim or follow-up (these never count as coming back)."
+    need_mode:
+      display_name: "How the need arose"
+      plain_description: "Planned or routine, a sudden breakdown, or put off."
+    non_repeat_drivers:
+      display_name: "Reasons for not coming back"
+      plain_description: "Why the customer did not, or will not, book again."
+    repeat_drivers:
+      display_name: "Reasons for coming back"
+      plain_description: "Why the customer booked, or will book, again."
+    alternatives_mentioned:
+      display_name: "Other options mentioned"
+      plain_description: "Who or what they use instead of Urban Company."
+    need_recurrence:
+      display_name: "How often the need comes back"
+      plain_description: "Once, regularly or seasonally."
+    context_codes:
+      display_name: "Context"
+      plain_description: "Background that explains the booking."
+    city_tier:
+      display_name: "City size"
+      plain_description: "Metro or smaller city."
+    household_type:
+      display_name: "Household"
+      plain_description: "Who lives in the home."
+    acquisition_channel:
+      display_name: "How they found Urban Company"
+      plain_description: "Search, ads, friends, the app store and so on."
+  values:
+    service_category:
+      deep_cleaning: "Deep cleaning"
+      regular_cleaning: "Regular cleaning"
+      instahelp: "InstaHelp (quick help)"
+      ac_appliance_repair: "AC and appliance repair"
+      plumbing: "Plumbing"
+      electrical: "Electrical"
+      carpentry: "Carpentry"
+      salon_women: "Salon for women"
+      salon_spa_men: "Salon and spa for men"
+      pest_control: "Pest control"
+      painting: "Painting"
+      water_purifier: "Water purifier"
+      other: "Other service"
+      unknown: "Not stated"
+    city_tier:
+      metro: "Metro city"
+      tier2: "Smaller city"
+      unknown: "Not stated"
+    household_type:
+      family_with_kids: "Family with kids"
+      working_couple: "Working couple"
+      single_or_flatmates: "Single or flatmates"
+      elderly_parents: "Elderly parents"
+      new_to_city_or_new_home: "New to the city or home"
+      tenant: "Tenant"
+      owner: "Home owner"
+      has_regular_domestic_help: "Has regular domestic help"
+      unknown: "Not stated"
+    acquisition_channel:
+      search: "Web search"
+      social_ad: "Social media ad"
+      friend_or_family_referral: "Friend or family"
+      app_store: "App store"
+      offline_or_word_of_mouth: "Word of mouth"
+      corporate_or_society_tieup: "Office or housing-society tie-up"
+      unknown: "Not stated"
+    need_mode:
+      planned_or_recurring: "Planned or routine"
+      reactive_breakdown: "Something broke"
+      deferred_or_avoided: "Put off"
+      unknown: "Not stated"
+    need_recurrence:
+      one_off: "Once"
+      recurring: "Regularly"
+      seasonal: "Seasonally"
+      unknown: "Not stated"
+    experience_valence:
+      positive: "Positive"
+      neutral: "Neutral"
+      negative: "Negative"
+      mixed: "Mixed"
+      not_applicable: "Not about a service"
+    repeat_signal:
+      repeated: "Booked again"
+      will_repeat: "Plans to book again"
+      did_not_repeat: "Didn't book again"
+      will_not_repeat: "Won't book again"
+      switched_to_alternative: "Switched to something else"
+      one_time_need: "Only needed it once"
+      unknown: "Doesn't say"
+    alternatives_mentioned:
+      local_vendor: "A local provider"
+      same_pro_direct: "The same professional, directly"
+      neighbour_or_society_group: "Neighbours or society group"
+      family_or_friend: "Family or friends"
+      maid_or_driver: "Their maid or driver"
+      building_maintenance: "Building maintenance staff"
+      justdial_or_listing: "Justdial or a listing site"
+      competitor_app: "Another app"
+      diy: "Did it themselves"
+      none: "None mentioned"
+    bool:
+      "true": "Yes"
+      "false": "No"
+  driver_groups:
+    experience_failure:
+      display_name: "Something went wrong with the service"
+      plain_description: "The job, the professional or support let the customer down."
+    fulfilment_failure:
+      display_name: "Booking or delivery fell through"
+      plain_description: "The booking didn't happen as promised: cancellations, no slots, app problems."
+    nothing_went_wrong:
+      display_name: "Nothing went wrong, they just didn't come back"
+      plain_description: "The service was fine, but the customer didn't return (forgot, used someone else, didn't need it)."
+    price:
+      display_name: "Price"
+      plain_description: "Cost, fees or payment terms."
+    out_of_scope:
+      display_name: "Not a reason to rebook"
+      plain_description: "Context only, never ranked (e.g. a viral video before booking)."
+    other:
+      display_name: "Other"
+      plain_description: "Reasons that don't fit the four groups."
+  sources:
+    play:
+      display_name: "Google Play reviews"
+      plain_description: "Android app reviews (India)."
+    appstore:
+      display_name: "App Store reviews"
+      plain_description: "iPhone app reviews (India)."
+    youtube_brand:
+      display_name: "YouTube: Urban Company videos"
+      plain_description: "Comments on videos about Urban Company."
+    youtube_non_brand:
+      display_name: "YouTube: home-service videos"
+      plain_description: "Comments on general home-service and DIY videos (no brand search)."
+    youtube:
+      display_name: "YouTube comments"
+      plain_description: "Comments on Indian YouTube videos."
+    reddit:
+      display_name: "Reddit posts"
+      plain_description: "Posts and comments from Indian subreddits."
+    trustpilot:
+      display_name: "Trustpilot reviews"
+      plain_description: "Reviews on Trustpilot (India)."
+    company_report:
+      display_name: "Company reports"
+      plain_description: "Urban Company's investor reports (what the company says, not customers)."
+  themes:
+    "v3:A19":
+      display_name: "Maids doing bad work, stealing or misbehaving"
+      plain_description: "Complaints about maid services: poor work, theft or bad conduct."
+    "v3:A01":
+      display_name: "Unhappy with the Native water purifier"
+      plain_description: "Disappointment with Urban Company's own water purifier product."
+    "v3:C01":
+      display_name: "Doubted the diagnosis and went to a local technician"
+      plain_description: "Didn't trust what the professional said was wrong, so got a second opinion locally."
+    "v3:A03":
+      display_name: "AC repair didn't last"
+      plain_description: "The AC broke again soon after the repair visit."
+    "v3:A04":
+      display_name: "Cleaning done badly, skipped, or charged but not done"
+      plain_description: "Poor or missing cleaning work, sometimes billed anyway."
+    "v3:A21":
+      display_name: "Professionals pushing for 5-star ratings"
+      plain_description: "Professionals pressure customers to give top ratings."
+    "v3:A08":
+      display_name: "Poor service and support that doesn't respond"
+      plain_description: "Bad service quality combined with unresponsive customer care."
+    "v3:A09":
+      display_name: "Can't reach a human"
+      plain_description: "Chatbot loops and no helpline when something goes wrong."
+    "v3:A10":
+      display_name: "Thinks Urban Company is a scam"
+      plain_description: "Customers calling Urban Company a fraud or scam."
+    "v3:A14":
+      display_name: "Painting or carpentry poor or unfinished"
+      plain_description: "Painting and carpentry jobs done badly or left incomplete."
+    "v3:A20":
+      display_name: "Repairs not fixed, with hidden or inflated charges"
+      plain_description: "The fault remained, and the bill was higher than expected."
+    "v3:A16":
+      display_name: "Used parts in repairs and refused refunds"
+      plain_description: "Appliance repairs with second-hand parts, and refunds refused."
+    "v3:A00":
+      display_name: "Last-minute cancellations and no-shows"
+      plain_description: "The booking was cancelled at the last minute or nobody turned up."
+    "v3:A15":
+      display_name: "Service not offered in their area"
+      plain_description: "The service they wanted isn't available where they live."
+    "v3:B01":
+      display_name: "Got less than what was booked"
+      plain_description: "What was delivered differed from what the booking described."
+    "v3:A02":
+      display_name: "The app and booking get in the way"
+      plain_description: "App problems and a clumsy booking flow stop people from rebooking."
+    "v3:C02":
+      display_name: "Fixed packages; a maid or local person covers the rest"
+      plain_description: "Urban Company only does set packages, so people use a maid or a local for flexible work."
+    "v3:C03":
+      display_name: "Booking off the app"
+      plain_description: "Using providers they already know, or professionals asking to be booked directly."
+    "v3:C06":
+      display_name: "Can't choose the professional or the job details"
+      plain_description: "No way to pick who comes or adjust exactly what's done."
+    "v3:C07":
+      display_name: "Minimum charges make small jobs not worth it"
+      plain_description: "Visit fees and minimums put people off booking small jobs."
+    "v3:C00":
+      display_name: "Cleaning the AC themselves"
+      plain_description: "Doing AC cleaning at home instead of booking it."
+    "v3:B05":
+      display_name: "Put off by a viral video; privacy and staff concerns"
+      plain_description: "A viral video or worries about privacy and staff put people off before booking."
+    "v3:A05":
+      display_name: "Prices and extra charges feel high compared with locals"
+      plain_description: "Urban Company feels more expensive than local providers."
+    "v3:B04":
+      display_name: "Unfair payment and cancellation terms"
+      plain_description: "Fees and penalties that feel unfair, for customers and professionals."
+    "v3:B07":
+      display_name: "Unclear terms or charges"
+      plain_description: "Rules and charges that weren't explained upfront."
+    "v3:C04":
+      display_name: "Prefer cheaper local vendors"
+      plain_description: "Choosing cheaper local providers over Urban Company."

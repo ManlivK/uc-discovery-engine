@@ -1,0 +1,31 @@
+# Core (Milestone 1)
+duckdb>=1.1
+pandas>=2.2
+pyarrow>=17.0
+pydantic>=2.8
+python-dotenv>=1.0
+pyyaml>=6.0
+streamlit>=1.40
+plotly>=5.24
+
+# LLM providers
+anthropic>=0.40
+openai>=1.50
+
+# Collectors (Milestone 2)
+google-play-scraper>=1.2
+requests>=2.32
+pdfplumber>=0.11
+
+# Dev / tests
+pytest>=8.3
+
+# Preprocess (Milestone 3)
+datasketch>=1.6
+
+# Labelling (Milestone 4)
+rapidfuzz>=3.9
+tabulate>=0.9          # markdown tables in review reports
+
+# Local-only theme pipeline (Milestone 5): see requirements-pipeline.txt (not needed by the deployed app)
+python-docx>=1.1          # Milestone 8: AI Evidence Log .docx export

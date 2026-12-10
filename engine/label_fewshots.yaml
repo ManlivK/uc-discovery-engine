@@ -1,0 +1,245 @@
+# Few-shot examples for the labelling prompt (Milestone 4). Real corpus items (text is pulled from items.text_clean
+# at prompt-build time, so it is always the redacted text). Gold labels written by the engine builder and shown to the
+# owner for review. These items are excluded from the Milestone 8 golden set (table excluded_from_golden).
+# Editing this file changes the prompt: bump codebook prompt_version.
+
+examples:
+  - item_id: d57de03881c0ed52a3ddea711871c836   # play 4* - positive with friction, language, booking for mother
+    why: positive-but-friction; language_or_communication_mismatch; booking_for_someone_else
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: unknown
+      categories_mentioned: []
+      city: unknown
+      city_tier: unknown
+      household_type: [elderly_parents]
+      acquisition_channel: unknown
+      customer_tenure_hint: unknown
+      journey_stage: [booking, service_delivery]
+      need_mode: unknown
+      need_recurrence: unknown
+      need_cadence: null
+      context_codes: [booking_for_someone_else]
+      life_event_type: null
+      experience_valence: mixed
+      repeat_signal: unknown
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [language_or_communication_mismatch]
+      alternatives_mentioned: [none]
+      competitor_names: []
+      post_service_expectations: []
+      evidence_quote: "My mother doesn’t know Hindi, so she has to depend on me to make bookings."
+      confidence: 0.85
+      rationale: Satisfied overall, but the Hindi-only professionals force the reviewer to book on behalf of their mother.
+
+  - item_id: 47a85f3b69463a06f26926c4bc9b57ff   # youtube brand, Hinglish - called once, refused job
+    why: Hinglish; rigid_scope_vs_flexible_local; first-time user
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: deep_cleaning
+      categories_mentioned: [deep_cleaning]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: first_time
+      journey_stage: [service_delivery]
+      need_mode: unknown
+      need_recurrence: unknown
+      need_cadence: null
+      context_codes: []
+      life_event_type: null
+      experience_valence: negative
+      repeat_signal: unknown
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [rigid_scope_vs_flexible_local]
+      alternatives_mentioned: [none]
+      competitor_names: []
+      post_service_expectations: []
+      evidence_quote: "vo aaye aur clean karne se mana kar diye ki jo bathroom tiles hai vo dead hai"
+      confidence: 0.75
+      rationale: On their single booking the professionals refused the bathroom job because of the tiles, so the need went unmet.
+
+  - item_id: 013aa1232b569e3f5ea0aab02c3f1209   # play 1*, Hindi - long-term customer, AC cooling stopped
+    why: Hindi; long_term tenure; quality + post-service failure
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: ac_appliance_repair
+      categories_mentioned: [ac_appliance_repair]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: long_term
+      journey_stage: [service_delivery, post_service]
+      need_mode: planned_or_recurring
+      need_recurrence: unknown
+      need_cadence: null
+      context_codes: []
+      life_event_type: null
+      experience_valence: negative
+      repeat_signal: repeated
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [quality_issue, post_service_failure_or_after_sales]
+      alternatives_mentioned: [none]
+      competitor_names: []
+      post_service_expectations: []
+      evidence_quote: "इनसे कराने के बाद कुछ दिनों में कूलिंग होना बिल्कुल बंद हो गया"
+      confidence: 0.85
+      rationale: A customer of several years says the AC stopped cooling a few days after UC's servicing, for the second time.
+
+  - item_id: c632e5781e0eb454bac06933706bfe97   # reddit non-brand - how households find handymen
+    why: non-UC need thread; built_own_local_network
+    label:
+      is_uc_customer_experience: false
+      is_about_alternative_provider: true
+      service_category: electrical
+      categories_mentioned: [electrical, plumbing]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: unknown
+      journey_stage: [search_and_choice]
+      need_mode: unknown
+      need_recurrence: unknown
+      need_cadence: null
+      context_codes: []
+      life_event_type: null
+      experience_valence: not_applicable
+      repeat_signal: unknown
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [built_own_local_network]
+      alternatives_mentioned: [neighbour_or_society_group, local_vendor]
+      competitor_names: []
+      post_service_expectations: []
+      evidence_quote: "People usually have the numbers of their regular handymen saved"
+      confidence: 0.9
+      rationale: Advises finding electricians and plumbers through neighbours' saved numbers and local hardware stores, not an app.
+
+  - item_id: 3801a406d5a996d8ad595388df6dda21   # play 1* - bad AC service, then DIY
+    why: DIY after a bad service; pro behaviour
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: ac_appliance_repair
+      categories_mentioned: [ac_appliance_repair]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: unknown
+      journey_stage: [service_delivery, post_service]
+      need_mode: unknown
+      need_recurrence: unknown
+      need_cadence: null
+      context_codes: []
+      life_event_type: null
+      experience_valence: negative
+      repeat_signal: unknown
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [quality_issue, pro_behaviour_or_punctuality, diy]
+      alternatives_mentioned: [diy]
+      competitor_names: []
+      post_service_expectations: []
+      evidence_quote: "So I did it my self and now it is working fine."
+      confidence: 0.85
+      rationale: The AC was not cleaned properly and the pro pressured for a 5-star rating, so the customer fixed it themselves.
+
+  - item_id: 67a4e1c4a6f204b623fea15090272e2e   # appstore 1* - Native purifier installation never happens
+    why: UC Native product; after-sales; competitor brand
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: water_purifier
+      categories_mentioned: [water_purifier]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: unknown
+      journey_stage: [service_delivery, post_service]
+      need_mode: unknown
+      need_recurrence: one_off
+      need_cadence: null
+      context_codes: []
+      life_event_type: null
+      experience_valence: negative
+      repeat_signal: will_not_repeat
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [pro_behaviour_or_punctuality, post_service_failure_or_after_sales]
+      alternatives_mentioned: [none]
+      competitor_names: [KENT]
+      post_service_expectations: []
+      evidence_quote: "It keeps on getting rescheduled but no one comes."
+      confidence: 0.85
+      rationale: The Native purifier was delivered but installation keeps being rescheduled with no-shows; recommends KENT instead.
+
+  - item_id: d419592bc38ddd90e022e9191ba74317   # appstore 1* - lapsed daily InstaHelp user
+    why: InstaHelp; lapsed; recurring cadence; constraint code (price)
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: instahelp
+      categories_mentioned: [instahelp]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: lapsed
+      journey_stage: [next_need]
+      need_mode: planned_or_recurring
+      need_recurrence: recurring
+      need_cadence: everyday
+      context_codes: []
+      life_event_type: null
+      experience_valence: negative
+      repeat_signal: will_not_repeat
+      is_redo_or_warranty_or_followup: false
+      repeat_drivers: []
+      non_repeat_drivers: [price_perceived_high, support_or_refund_pain]
+      alternatives_mentioned: [none]
+      competitor_names: []
+      post_service_expectations: []
+      evidence_quote: "I was someone who used to book everyday But from now I m deleting"
+      confidence: 0.9
+      rationale: A former daily InstaHelp user is deleting the app over rising hourly prices and poor customer service.
+
+  - item_id: b42a8e33c63f0a5da5eb672d3c807de8   # play 1* - pest control 2nd visit cannot be scheduled
+    why: is_redo_or_warranty_or_followup = true (2nd session is NOT a repeat); chatbot loop
+    label:
+      is_uc_customer_experience: true
+      is_about_alternative_provider: false
+      service_category: pest_control
+      categories_mentioned: [pest_control]
+      city: unknown
+      city_tier: unknown
+      household_type: [unknown]
+      acquisition_channel: unknown
+      customer_tenure_hint: unknown
+      journey_stage: [post_service]
+      need_mode: unknown
+      need_recurrence: unknown
+      need_cadence: null
+      context_codes: []
+      life_event_type: null
+      experience_valence: negative
+      repeat_signal: unknown
+      is_redo_or_warranty_or_followup: true
+      repeat_drivers: []
+      non_repeat_drivers: [app_or_booking_friction, support_unreachable_or_chat_loop]
+      alternatives_mentioned: [none]
+      competitor_names: []
+      post_service_expectations: [warranty_clarity]
+      evidence_quote: "there is no option to schedule the 2nd visit or to claim warranty on the app"
+      confidence: 0.9
+      rationale: The included 2nd pest-control visit and warranty claim cannot be scheduled in the app and support is a chatbot.

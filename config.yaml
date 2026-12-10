@@ -1,0 +1,140 @@
+# Engine configuration. Values marked TODO must be supplied by the project owner.
+# Secrets do NOT go here; they go in .env.
+
+paths:
+  duckdb: data/engine.duckdb
+  raw_dir: data/raw
+  processed_dir: data/processed
+  exports_dir: exports
+
+metric:
+  repeat_window_days: 90
+  excluded_anchor_categories: [instahelp]   # InstaHelp excluded as anchor but counts as a repeat (split from regular_cleaning 2026-12-04)
+
+time_windows_months:            # Section 5; stop at window OR volume cap, whichever first
+  app_reviews: 12               # Play Store (12) + App Store (RSS reaches ~6 weeks anyway)
+  reddit_brand: 36              # owner decision 2026-12-02 (spec default 24)
+  youtube: 36                   # owner decision 2026-12-02 (spec default 24)
+  complaint_sites: 36           # Trustpilot, MouthShut, etc.; owner decision 2026-12-02 (spec default 24)
+  social: 24
+  reddit_non_brand: 36
+  company_reports: 36
+# Rows older than their source's window are kept and tagged period=historical.
+
+age_bands_months: [12, 24, 36]  # items.age_band = 0-12m | 12-24m | 24-36m | 36m+ (age at collection time)
+
+historical:
+  enabled: false
+  start_year: 2022
+  end_year: 2024
+  sample_cap_per_source: 300
+
+sources:
+  play:
+    package_id: com.urbanclap.urbanclap   # confirmed by owner 2026-12-02
+    country: in                 # India only (UC also operates in UAE, Singapore, Australia)
+    langs: [en, hi]
+    max_fetch_per_lang: 30000   # page newest-first until 12-month window OR this cap, whichever first
+    page_size: 200
+    limit: 5000                 # substantive reviews sampled, evenly by month, random within month
+    sample_evenly_by_month: true
+  appstore:
+    app_id: "1032480595"        # confirmed by owner 2026-12-02
+    country: in                 # "in" storefront only
+    max_pages: 10               # RSS hard limit: 10 pages x 50 reviews per sort order
+    limit: 500                  # per sort order
+    sort_orders: [mostrecent, mosthelpful]   # mosthelpful items are tagged sample_method=most_helpful (not random)
+  reddit:
+    # Manual import only (Reddit API self-service closed Nov 2025). Lists below guide hand collection.
+    subreddits: [india, bangalore, mumbai, delhi, pune, hyderabad, chennai, gurgaon, noida, kolkata, IndianHomeImprovement]  # verify existence in M2
+    brand_queries: ["urban company", "urbanclap", "UC app"]
+    non_brand_queries: ["AC service", "deep cleaning", "plumber", "electrician", "pest control", "maid", "salon at home", "how do you find a plumber", "reliable electrician", "home services app"]
+  youtube:
+    limit_comments: 6000        # safety ceiling for one run (raised from 3000 when 10 queries were added)
+    videos_per_query: 10
+    max_comments_per_video: 60  # fixed per-video depth (the first run's effective cap was 57)
+    region_code: IN
+    # query_set: brand | non_brand. non_brand feeds the silent-churn corpus.
+    queries:
+      - {q: "urban company review", query_set: brand}
+      - {q: "urban company deep cleaning", query_set: brand}
+      - {q: "urban company AC service", query_set: brand}
+      - {q: "urban company salon at home", query_set: brand}
+      - {q: "home deep cleaning India", query_set: non_brand}
+      - {q: "AC service at home India", query_set: non_brand}
+      # added by owner 2026-12-02
+      - {q: "urban company review hindi", query_set: brand}
+      - {q: "urban company experience", query_set: brand}
+      - {q: "urban company salon at home review", query_set: brand}
+      - {q: "urban company painting review", query_set: brand}
+      - {q: "urban company water purifier native review", query_set: brand}
+      - {q: "urban company insta help review", query_set: brand}
+      - {q: "AC service at home cost india", query_set: non_brand}
+      - {q: "deep cleaning before diwali", query_set: non_brand}
+      - {q: "home cleaning service review india", query_set: non_brand}
+      - {q: "how to find good plumber electrician india", query_set: non_brand}
+
+manual_import:
+  allowed_sources: [reddit, trustpilot, mouthshut, consumercomplaints, voxya, x, instagram, linkedin, facebook, quora, blog, news]
+  skip_source_values: [EXAMPLE]          # template example rows never enter the dataset
+  window_key:                            # which time window each manual source uses
+    reddit_brand: reddit_brand
+    reddit_non_brand: reddit_non_brand
+    default: complaint_sites
+  city_subreddits: {bangalore: Bangalore, bengaluru: Bangalore, mumbai: Mumbai, delhi: Delhi, pune: Pune, hyderabad: Hyderabad, chennai: Chennai, gurgaon: Gurgaon, noida: Noida, kolkata: Kolkata, bhubaneswar: Bhubaneswar, chandigarh: Chandigarh}
+
+bias:
+  complaint_heavy_sources: [trustpilot, mouthshut, consumercomplaints, voxya]   # for M6 complaint vs neutral comparison
+
+preprocess:
+  short_review_max_words: 7              # < 8 words = "short": kept for star/valence counts, skips LLM labelling
+  version: pp-v2                         # bump to re-run the deterministic stage (clean, language, regex PII, dedupe)
+  relevance_prompt_version: relevance-v4 # bump to re-run the LLM relevance / India / speaker / names stage
+  near_dup_jaccard: 0.9                  # MinHash near-duplicate threshold (substantive items only)
+  minhash_num_perm: 128
+  pilot:                                 # stratified pilot (owner request 2026-12-02)
+    size: 200
+    strata: {play: 70, appstore: 40, youtube_brand: 45, youtube_non_brand: 45}
+    # manual sources (reddit, trustpilot, ...) are small: all their substantive rows join the pilot via --source
+    hinglish_share: 0.25                 # aim for this share of Hinglish/Hindi inside each stratum, if available
+
+sampling:
+  seed: 42                               # deterministic "random within month" sampling
+
+geography:
+  india_only: true              # M3 relevance filter drops items clearly about another country; count goes to the ledger
+
+rate_limits:
+  min_seconds_between_requests: 1.0
+
+llm:
+  # Model names come from env vars LLM_MODEL_FAST / LLM_MODEL_SMART — never hardcoded.
+  # Spec asks for temperature 0. Current Claude models REJECT sampling params (400 error), so the
+  # default is null = parameter not sent. Set to 0 only if your chosen model accepts it.
+  classification_temperature: null
+  max_retries_invalid_json: 2
+  max_output_tokens: 2048
+  # USD per 1M tokens, keyed by exact model name (owner-supplied 2026-12-02, standard rate for prompts
+  # up to 100K tokens). NOTE: Haiku 5.5 charges 5x for prompts over 100K tokens. Our prompts should stay far
+  # below that; any prompt over warn_prompt_tokens is logged as a warning in the run notes.
+  prices_per_million_tokens:
+    # cache_read prices owner-confirmed 2026-12-04 (Sonnet $0.20, Haiku $0.01 per MTok); cache writes 1.25x input
+    # (5-minute TTL).
+    claude-haiku-5-5: {input: 0.10, output: 0.50, cache_read: 0.01, cache_write_multiplier: 1.25}
+    claude-sonnet-5-5: {input: 2.00, output: 10.00, cache_read: 0.20, cache_write_multiplier: 1.25}
+  warn_prompt_tokens: 50000
+
+budget:
+  # Budget guard (owner decision 2026-12-04): the LLM adapter refuses any call that would push spend recorded in the
+  # runs table (since count_spend_since, UTC) plus this process's spend above project_limit_usd. API credit at that
+  # moment was $7.33; the guard keeps ~$0.83 untouchable. Unpriced models are refused while the guard is on.
+  project_limit_usd: 6.50
+  count_spend_since: "2026-12-03T19:13:03"
+  labelling_limit_usd: 3.50          # Milestone 4 full labelling run must stay under this
+
+public_mode:
+  visitor_llm_calls_per_session: 20
+  chat_model_tier: fast              # deployed "Ask the corpus" chat uses Haiku (owner decision 2026-12-04)
+  max_spend_usd: 0.50                # app-side cap on all visitor LLM calls (owner, 2026-12-10); hard cap = Anthropic workspace limit
+  usage_db: data/public_usage.duckdb # visitor spend ledger. On ephemeral hosts it resets on restart: the Anthropic
+                                     # console monthly limit (set by the owner) is the hard backstop.
