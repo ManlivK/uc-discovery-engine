@@ -4,37 +4,51 @@ _Generated from the engine database. Customer text appears only in redacted form
 
 ## How this log answers the brief
 
-### Sources and volume
+### a) Sources and volume
 
-21,313 public reviews and comments from India were collected; 3,807 were read in detail by the AI and 3,653 fall inside each source's analysis time window and make up the analysis. Most of the drop is short reviews (under 8 words), which count only for the star mix.
+| Source | Method | AI labeller | Dates analysed | Collected | Read by AI | Analysed |
+|---|---|---|---|---|---|---|
+| Google Play | Play scraper, India store | Haiku | 2025-12-02 to 2026-12-01 | 16,244 | 2,500 | 2,500 |
+| YouTube | YouTube API, region India | Haiku + Sonnet | 2023-12-16 to 2026-12-01 | 4,391 | 806 | 758 |
+| App Store | Apple RSS feed, India store | Haiku | 2026-02-22 to 2026-11-30 | 599 | 429 | 339 |
+| Reddit | hand-picked, manual import | Sonnet | 2023-12-08 to 2026-06-02 | 64 | 58 | 42 |
+| Trustpilot | manual import | Sonnet | 2026-09-30 to 2026-12-01 | 15 | 14 | 14 |
+| **Total** | | | | **21,313** | **3,807** | **3,653** |
 
-| Source | Collected | Read in detail by the AI | In the analysis |
-|---|---|---|---|
-| Google Play | 16,244 | 2,500 | 2,500 |
-| YouTube | 4,391 | 806 | 758 |
-| App Store | 599 | 429 | 339 |
-| Reddit | 64 | 58 | 42 |
-| Trustpilot | 15 | 14 | 14 |
-| **Total** | **21,313** | **3,807** | **3,653** |
+Method: collect (India only) → remove duplicates → AI keeps relevant customer text → AI labels it against a fixed codebook (read by AI) → items inside each source's time window are analysed. Most of the drop is short reviews (under 8 words), used only for the star mix.
 
-### Golden set
+### b) Golden set
 
-A person labelled 20 items by hand, blind to the AI's labels. The AI gave the same answer on 73% of field decisions (131 of 180). Strongest: service 90% and redo flag 90%; weakest: reasons for not coming back 45% (the whole list of reasons had to match). 18 recorded failures are listed in section 6b.
+20 items labelled blind by me. **Overall agreement 73% (131 of 180 decisions).** Best: service category 90%, redo/warranty flag 90% (κ ≈ 0: almost no items are redos, see section 6). Worst: reasons for not coming back 45% (whole list had to match). Main failure types:
 
-### Three corrections that mattered
+- **Over-tagging:** 'pro behaviour' tagged when the company cancelled for lack of maids.
+- **Too-wide definition read literally:** a billing dispute flagged as a redo visit.
+- **Inconsistent:** two similar happy one-off jobs got different 'reasons to book again'.
+- **No code fits:** a request for a service not offered fell into 'other'.
+- In several disagreements the AI was right and I had over-inferred (a recommendation read as a rebooking).
 
-1. **Themes grouped by language instead of meaning.**  
-   *What the AI did:* the first clustering ran on the customers' own words, so romanized Hinglish reviews clustered together whatever their reason (one 'cancellations' theme was mostly unrelated Hinglish complaints).  
-   *What I changed:* re-clustered every pass on each review's English labelling explanation; verbatim quotes are still used for names and citations.  
-   *Why it mattered:* themes now group reasons, not languages, so theme sizes and rankings are meaningful.
-2. **Our own search queries inflated topics.**  
-   *What the AI did:* YouTube comments found by topic searches (e.g. 'water purifier review', 'AC cleaning at home') naturally talk about that topic, inflating its share.  
-   *What I changed:* items collected by a query aimed at a theme's own topic are excluded from that theme's reach: water purifier 11.2% → 3.1%, DIY AC cleaning 6.9% → 0.9%.  
-   *Why it mattered:* without it, two search-driven themes would have looked like major reasons for not coming back.
-3. **96 YouTube creator replies counted as customers.**  
-   *What the AI did:* replies written by the video's own channel were classified as customer voice.  
-   *What I changed:* detected them by matching each comment's hashed author to the video's channel, excluded them, and re-ran all statistics and rankings (no new AI calls).  
-   *Why it mattered:* a creator answering on their own video is not an independent customer; shares moved by at most 0.14 points and no top-3 changed, but the base is now clean.
+### c) Three AI outputs I rejected or corrected
+
+**1. Hinglish themes grouped by language, not meaning**
+- *AI did:* clustered Hinglish reviews together whatever their reason (one 'cancellations' theme was mostly unrelated Hinglish complaints).
+- *I changed:* re-clustered on each review's English labelling explanation.
+- *Why:* themes must group reasons, not languages.
+
+**2. Our own YouTube search queries inflated topics**
+- *AI did:* counted comments found by our topic searches towards that topic.
+- *I changed:* excluded them from that theme's reach: DIY AC cleaning 6.9% → 0.9%, water purifier 11.2% → 3.1%.
+- *Why:* we chose the search terms, so they don't show how common a reason is.
+
+**3. 96 creator replies counted as customers**
+- *AI did:* classified replies written by the video's own channel as customer voice.
+- *I changed:* matched hashed authors to each video's channel, excluded them, re-ran all statistics.
+- *Why:* a creator replying on their own video is not a customer.
+
+### d) Totals
+
+**82 corrections logged** (all in section 5). **Total AI cost $7.20** (59 recorded AI runs).
+
+<!-- pagebreak -->
 
 
 ## Key figures (as shown in the app)
@@ -89,13 +103,13 @@ Share = share of reviews giving a reason (bias-adjusted). Themes whose real fix 
 
 ## 1. Sources & volume
 
-| source         | method                                                                    | earliest   | latest     |   items_stored |   label_eligible |   after_dedupe |   after_relevance |   dropped_irrelevant |   dropped_non_india |   speaker_customer |   label_sample |   labelled | label_model       |
+| source         | method                                                                    | earliest   | latest     |   items stored |   label eligible |   after dedupe |   after relevance |   dropped irrelevant |   dropped non india |   speaker customer |   label sample |   labelled | label model       |
 |:---------------|:--------------------------------------------------------------------------|:-----------|:-----------|---------------:|-----------------:|---------------:|------------------:|---------------------:|--------------------:|-------------------:|---------------:|-----------:|:------------------|
 | play           | google-play-scraper (country=in)                                          | 2025-12-01 | 2026-12-01 |          16244 |             5000 |           4999 |              4897 |                   89 |                  13 |               4930 |           2500 |       2500 | claude-haiku-5-5  |
 | youtube        | YouTube Data API v3 (regionCode=IN)                                       | 2019-09-22 | 2026-12-02 |           4391 |             2140 |           2100 |              1168 |                  737 |                  22 |                943 |            905 |        905 | claude-haiku-5-5  |
 | appstore       | Apple public RSS JSON (storefront=in)                                     | 2017-12-21 | 2026-11-30 |            599 |              436 |            435 |               430 |                    5 |                   0 |                433 |            429 |        429 | claude-haiku-5-5  |
 | reddit         | manual_import (my_manual_data.csv)                                        | 2023-12-02 | 2026-06-02 |             64 |               61 |             61 |                61 |                    0 |                   0 |                 58 |             58 |         58 | claude-sonnet-5-5 |
-| company_report | pdf upload (URBANCO_17102026193006_Urban_Company_Transcript_16102026.pdf) | 2026-10-16 | 2026-10-16 |             52 |                0 |              0 |                 0 |                    0 |                   0 |                  0 |              0 |          0 | nan               |
+| company_report | pdf upload (URBANCO_17102026193006_Urban_Company_Transcript_16102026.pdf) | 2026-10-16 | 2026-10-16 |             52 |                0 |              0 |                 0 |                    0 |                   0 |                  0 |              0 |          0 |                   |
 | trustpilot     | manual_import (my_manual_data.csv)                                        | 2026-09-30 | 2026-12-01 |             15 |               15 |             14 |                14 |                    0 |                   0 |                 14 |             14 |         14 | claude-sonnet-5-5 |
 
 - **reddit**: Dates were approximated from Reddit relative timestamps (e.g. '3y ago') as of 2 Dec 2026, so many fall on the 2nd of a month. Kept as given (owner decision 2026-12-03); rows outside the 36-month window stay historical (17 rows dated 2023-12-02).
@@ -611,7 +625,7 @@ Balanced vs pooled top-5: nothing_went_wrong ⚠ order differs; fulfilment_failu
   Impact: Q6 and Q8 answers restored; report re-run from cache at no cost.
 - **2026-12-08 · privacy** (`pii.redact_names / golden f566b6e5`)  
   AI/pipeline output: Golden item 20 (f566b6e5) still showed three personal names (now redacted). The relevance model had detected the names, but returned them capitalised; redact_names matched case-sensitively (as returned + capitalised form only), so lower-case names in the text survived. Short reviews never go to the model, so names there were only caught by regex patterns.  
-  Change: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. Lucky, Pooja). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist, e.g. common words like 'wife' that the model mis-tagged as names, and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.  
+  Change: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. [names]). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist: everyday words the model mistook for names (e.g. family words, common first names used as words), and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.  
   Impact: No numbers change (labels, themes, scores untouched; only names replaced by [NAME]/[PRO_NAME]). text_raw still holds originals and is never read by the app; it must be dropped before deployment (Milestone 9).
 - **2026-12-08 · method** (`validation.agreement multi-select`)  
   AI/pipeline output: Agreement treated the AI's ['none'] and the owner's empty selection [] as different answers in multi-select fields, counting 3 false disagreements (all in alternatives_mentioned).  
@@ -642,7 +656,7 @@ Balanced vs pooled top-5: nothing_went_wrong ⚠ order differs; fulfilment_failu
 | repeat_drivers | multi-label | 70% exact | | 0.78 |
 | alternatives_mentioned | multi-label | 80% exact | | 0.80 |
 
-The redo flag shows 90% agreement but κ ≈ 0 (κ = -0.05) because the label is rare; kappa is unreliable at n = 20 with rare classes.
+**Why the redo/warranty flag has 90% agreement but κ ≈ 0 (κ = -0.05):** almost no items are redos. The person marked 1 of 20 items as a redo, warranty or follow-up visit and the AI marked 1, agreeing on 0. With a base rate this low, two labellers who both answer 'no' almost every time agree 90.5% of the time by chance alone, so the 90% shows no skill beyond chance. Kappa is unstable at this base rate: one item changing its answer can swing it between about 0 and 1. Read this field from the two disagreements (section 6c: the definition is too wide), not from κ.
 
 **Confusion matrix: experience_valence** (rows = owner, columns = AI)
 
@@ -831,7 +845,7 @@ Disagreements: 52 before, 49 after.
 - **Pipeline / AI output · bias** (`query_design_bias`): M6 ranking counted every YouTube/Reddit item, including items collected by our own topic-specific search queries (e.g. 144 of A01's YouTube members came from 'urban company water purifier native review'; 66 of C00's from AC/cleaning queries).  
   Status: Fixed: Reach used in the score now excludes items whose query directly targets the theme's topic (query keywords vs theme label + member categories); reach with and without is reported and themes whose rank depends on query-targeted items are flagged query_driven.
 - **Pipeline / AI output · privacy** (`pii.redact_names / golden f566b6e5`): Golden item 20 (f566b6e5) still showed three personal names (now redacted). The relevance model had detected the names, but returned them capitalised; redact_names matched case-sensitively (as returned + capitalised form only), so lower-case names in the text survived. Short reviews never go to the model, so names there were only caught by regex patterns.  
-  Status: Fixed: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. Lucky, Pooja). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist, e.g. common words like 'wife' that the model mis-tagged as names, and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.
+  Status: Fixed: redact_names now also matches lower- and upper-case forms (except names that are everyday words, e.g. [names]). New corpus-wide pass (python -m engine.preprocess --rescan-names): every professional/customer name detected anywhere is redacted case-insensitively in all customer text (stoplist: everyday words the model mistook for names (e.g. family words, common first names used as words), and bare surnames; company reports excluded). Applied to items.text_clean and to stored label quotes/rationales: 71 items changed (Play 44, YouTube 22, App Store 5) and 17 label rows. Tests added.
 - **Pipeline / AI output · bias** (`youtube creator replies`): 972 YouTube comments were written by the video's own channel; 102 had been classified as customer voice and 96 were in the analysis (73 brand videos, 23 non-brand).  
   Status: Fixed: Detected by hashing each video's channel ID with the same salted author hash and comparing; matching items marked drop_reason='creator_reply' (python -m engine.audit --apply) and excluded from every customer count; statistics and rankings re-run without LLM calls.
 

@@ -247,9 +247,19 @@ def agreement_markdown(ag: dict) -> str:
             L.append(f"| {f} | {r['kind']} | {r['agreement']:.0%} | {k} | |")
     rd = ag["fields"].get("is_redo_or_warranty_or_followup")
     if rd and rd.get("kappa") is not None:
-        L.append(f"\nThe redo flag shows {rd['agreement']:.0%} agreement but κ ≈ {abs(rd['kappa']):.0f} "
-                 f"(κ = {rd['kappa']:.2f}) because the label is rare; kappa is unreliable at n = {rd['n']} with rare "
-                 "classes.")
+        conf = rd.get("confusion_human_x_ai", {})
+        h_true = sum(conf.get("True", {}).values())
+        a_true = sum(row.get("True", 0) for row in conf.values())
+        both = conf.get("True", {}).get("True", 0)
+        n = rd["n"]
+        p_chance = (h_true / n) * (a_true / n) + (1 - h_true / n) * (1 - a_true / n) if n else 0
+        L.append(f"\n**Why the redo/warranty flag has {rd['agreement']:.0%} agreement but κ ≈ 0 (κ = {rd['kappa']:.2f}):** "
+                 f"almost no items are redos. The person marked {h_true} of {n} items as a redo, warranty or follow-up "
+                 f"visit and the AI marked {a_true}, agreeing on {both}. With a base rate this low, two labellers who "
+                 f"both answer 'no' almost every time agree {p_chance:.1%} of the time by chance alone, so the "
+                 f"{rd['agreement']:.0%} shows no skill beyond chance. Kappa is unstable at this base rate: one item "
+                 "changing its answer can swing it between about 0 and 1. Read this field from the two disagreements "
+                 "(section 6c: the definition is too wide), not from κ.")
     for f in ("experience_valence", "repeat_signal"):
         conf = ag["fields"][f]["confusion_human_x_ai"]
         cols = sorted({a for row in conf.values() for a in row})

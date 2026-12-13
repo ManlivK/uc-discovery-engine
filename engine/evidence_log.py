@@ -34,7 +34,8 @@ def build(con: duckdb.DuckDBPyConnection) -> str:
     for c in ("earliest", "latest"):
         if c in led.columns:
             led[c] = led[c].astype(str).str[:10]
-    L.append(led[cols].to_markdown(index=False))
+    led = led[cols].fillna("").rename(columns=lambda c: c.replace("_", " "))
+    L.append(led.to_markdown(index=False))
     for src, note in ledger_notes(con):
         L.append(f"\n- **{src}**: {note}")
     L.append("")
@@ -75,7 +76,27 @@ def build(con: duckdb.DuckDBPyConnection) -> str:
     L.append(codebook_notes_markdown())
     L.append(consistency_markdown(notes_m8(con).get("consistency")))
     L.append(limitations_markdown(con))
-    return "\n".join(L)
+    return export_clean("\n".join(L))
+
+
+# Export-time wording fixes. Stored data is untouched; these change only how the log reads.
+# privacy: no real first names in the log, not even ones quoted as examples (patterns avoid spelling them out)
+EXPORT_REPLACEMENTS = [
+    (r"\(except names that are everyday words, e\.g\. [^)]*\)", "(except names that are everyday words, e.g. [names])"),
+    (r"\(stoplist, e\.g\. common words like '[^']*' that the model mis-tagged as names, and bare surnames;",
+     "(stoplist: everyday words the model mistook for names (e.g. family words, common first names used as words), "
+     "and bare surnames;"),
+]
+
+
+def export_clean(md: str) -> str:
+    import re
+
+    for pat, new in EXPORT_REPLACEMENTS:
+        md = re.sub(pat, lambda _m, n=new: n, md)
+    md = re.sub(r"\binterviews needed\b", "primary research needed", md, flags=re.I)
+    md = re.sub(r"\b(\d{4}-\d{2}-\d{2})[ T]\d{2}:\d{2}:\d{2}(\.\d+)?\b", r"\1", md)   # dates only
+    return md
 
 
 def notes_m8(con: duckdb.DuckDBPyConnection) -> dict:
@@ -134,13 +155,36 @@ def to_docx(md: str, path) -> None:
     from docx import Document
 
     def plain(t: str) -> str:
-        return re.sub(r"\*\*|`|_(?=\S)|(?<=\S)_", "", t).replace("  \n", " ")
+        # strip bold/italic/code markers only; underscores inside words (items_stored, repeat_signal) are kept
+        t = re.sub(r"\*\*|`", "", t)
+        t = re.sub(r"(?<![\w*])\*(?=\S)|(?<=\S)\*(?![\w*])", "", t)
+        t = re.sub(r"(?<!\w)_(?=\S)|(?<=\S)_(?!\w)", "", t)
+        return t.replace("  \n", " ")
+
+    from docx.enum.text import WD_BREAK
+
+    from docx.shared import Inches, Pt
 
     doc = Document()
+    for s in doc.sections:
+        s.left_margin = s.right_margin = s.top_margin = s.bottom_margin = Inches(0.75)
+    normal = doc.styles["Normal"]
+    normal.font.size = Pt(10)
+    normal.paragraph_format.space_after = Pt(3)
+    for name, size in (("Heading 1", 16), ("Heading 2", 13), ("Heading 3", 11), ("Heading 4", 10)):
+        st = doc.styles[name]
+        st.font.size = Pt(size)
+        st.paragraph_format.space_before = Pt(8)
+        st.paragraph_format.space_after = Pt(3)
+    doc.styles["List Bullet"].paragraph_format.space_after = Pt(1)
     lines = md.splitlines()
     i = 0
     while i < len(lines):
         ln = lines[i]
+        if ln.strip() == "<!-- pagebreak -->":
+            doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+            i += 1
+            continue
         if ln.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[-| :]+\|$", lines[i + 1].strip()):
             body = []
             for x in lines[i + 2:]:                 # only this table's own consecutive rows
@@ -154,7 +198,13 @@ def to_docx(md: str, path) -> None:
             t.style = "Table Grid"
             for r, row in enumerate(cells):
                 for c, val in enumerate(row[:len(cells[0])]):
-                    t.cell(r, c).text = val
+                    cell = t.cell(r, c)
+                    cell.text = val
+                    for para in cell.paragraphs:
+                        para.paragraph_format.space_after = Pt(0)
+                        for run in para.runs:
+                            run.font.size = Pt(8.5)
+                            run.bold = r == 0 or row[0] == "Total" or None
             continue
         m = re.match(r"^(#{1,4}) (.*)", ln)
         if m:
@@ -370,20 +420,27 @@ def actions_markdown(con: duckdb.DuckDBPyConnection) -> str:
 
 
 def brief_markdown(con: duckdb.DuckDBPyConnection) -> str:
-    """'How this log answers the brief': volumes, golden set and three corrections that mattered (no LLM)."""
+    """'How this log answers the brief' (one page): volumes, golden set, three corrections, totals (no LLM)."""
     import yaml
 
     from engine.label import CODEBOOK_PATH
     from engine.validation import agreement
 
-    vol = con.execute("""SELECT source, COUNT(*),
-                           SUM(CASE WHEN relevant AND drop_reason IS NULL AND speaker = 'customer'
-                                    AND label_sample IS NOT NULL THEN 1 ELSE 0 END),
-                           SUM(CASE WHEN relevant AND drop_reason IS NULL AND speaker = 'customer'
-                                    AND label_sample IS NOT NULL AND period = 'current' THEN 1 ELSE 0 END)
-                         FROM items WHERE source <> 'company_report' GROUP BY 1 ORDER BY 2 DESC""").fetchall()
+    ok = "relevant AND drop_reason IS NULL AND speaker = 'customer' AND label_sample IS NOT NULL"
+    vol = con.execute(f"""SELECT source, COUNT(*),
+                            SUM(CASE WHEN {ok} THEN 1 ELSE 0 END),
+                            SUM(CASE WHEN {ok} AND period = 'current' THEN 1 ELSE 0 END),
+                            MIN(CASE WHEN {ok} AND period = 'current' THEN created_at END),
+                            MAX(CASE WHEN {ok} AND period = 'current' THEN created_at END)
+                          FROM items WHERE source <> 'company_report' GROUP BY 1 ORDER BY 2 DESC""").fetchall()
     names = {"play": "Google Play", "appstore": "App Store", "youtube": "YouTube", "reddit": "Reddit",
              "trustpilot": "Trustpilot"}
+    method = {"play": "Play scraper, India store", "appstore": "Apple RSS feed, India store",
+              "youtube": "YouTube API, region India", "reddit": "hand-picked, manual import",
+              "trustpilot": "manual import"}
+    labeller = dict(con.execute("""SELECT source, STRING_AGG(DISTINCT regexp_extract(label_model, '(haiku|sonnet)', 1), ' + ')
+                                   FROM items WHERE label_sample IS NOT NULL AND label_model IS NOT NULL
+                                   GROUP BY 1""").fetchall())
     tc, tr, ta = (sum(v[i] for v in vol) for i in (1, 2, 3))
     fields = yaml.safe_load(CODEBOOK_PATH.read_text(encoding="utf-8"))["display"]["fields"]
     ag = agreement(con)
@@ -394,52 +451,57 @@ def brief_markdown(con: duckdb.DuckDBPyConnection) -> str:
         k += round(r.get("agreement", r.get("exact_agreement")) * r["n"])
     best = sorted(shares, key=shares.get, reverse=True)[:2]
     worst = min(shares, key=shares.get)
-    short = {"is_redo_or_warranty_or_followup": "redo flag", "service_category": "service"}
+    short = {"is_redo_or_warranty_or_followup": "redo/warranty flag", "service_category": "service category"}
     plain = lambda f: short.get(f) or fields.get(f, {}).get("display_name", f).rstrip("?").lower()  # noqa: E731
-    n_fail = len(failures_df(con))
     q = dict((t, (full, bal)) for t, full, bal in con.execute(
         "SELECT theme_id, reach_sqrt_full, reach_balanced FROM opportunities WHERE theme_id IN ('v3:A01', 'v3:C00')"
     ).fetchall())
     audit = con.execute("SELECT value_json FROM source_meta WHERE source = 'audit' AND key = 'creator_and_promo'").fetchone()
     creators = json.loads(audit[0])["creator_in_analysis"] if audit else 0
+    n_corr = con.execute("SELECT COUNT(*) FROM corrections_log").fetchone()[0]
+    runs, usd = con.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM runs").fetchone()
+    d = lambda x: str(x)[:10] if x else "-"  # noqa: E731
 
     L = ["## How this log answers the brief\n",
-         "### Sources and volume\n",
-         f"{tc:,} public reviews and comments from India were collected; {tr:,} were read in detail by the AI and "
-         f"{ta:,} fall inside each source's analysis time window and make up the analysis. Most of the drop is short "
-         "reviews (under 8 words), which count only for the star mix.\n",
-         "| Source | Collected | Read in detail by the AI | In the analysis |", "|---|---|---|---|"]
-    L += [f"| {names.get(src, src)} | {c:,} | {r:,} | {a:,} |" for src, c, r, a in vol]
-    L += [f"| **Total** | **{tc:,}** | **{tr:,}** | **{ta:,}** |", "",
-          "### Golden set\n",
-          f"A person labelled {ag['n_items']} items by hand, blind to the AI's labels. The AI gave the same answer on "
-          f"{k / n:.0%} of field decisions ({k} of {n}). Strongest: {plain(best[0])} {shares[best[0]]:.0%} and "
-          f"{plain(best[1])} {shares[best[1]]:.0%}; weakest: {plain(worst)} {shares[worst]:.0%} (the whole list of "
-          f"reasons had to match). {n_fail} recorded failures are listed in section 6b.\n",
-          "### Three corrections that mattered\n"]
+         "### a) Sources and volume\n",
+         "| Source | Method | AI labeller | Dates analysed | Collected | Read by AI | Analysed |",
+         "|---|---|---|---|---|---|---|"]
+    L += [f"| {names.get(s, s)} | {method.get(s, s)} | {labeller.get(s, '-').title()} | {d(lo)} to {d(hi)} | "
+          f"{c:,} | {r:,} | {a:,} |" for s, c, r, a, lo, hi in vol]
+    L += [f"| **Total** | | | | **{tc:,}** | **{tr:,}** | **{ta:,}** |", "",
+          "Method: collect (India only) → remove duplicates → AI keeps relevant customer text → AI labels it against "
+          "a fixed codebook (read by AI) → items inside each source's time window are analysed. Most of the drop is "
+          "short reviews (under 8 words), used only for the star mix.\n",
+          "### b) Golden set\n",
+          f"{ag['n_items']} items labelled blind by me. **Overall agreement {k / n:.0%} ({k} of {n} decisions).** "
+          f"Best: {plain(best[0])} {shares[best[0]]:.0%}, {plain(best[1])} {shares[best[1]]:.0%} (κ ≈ 0: almost no "
+          f"items are redos, see section 6). Worst: {plain(worst)} {shares[worst]:.0%} (whole list had to match). "
+          "Main failure types:\n",
+          "- **Over-tagging:** 'pro behaviour' tagged when the company cancelled for lack of maids.",
+          "- **Too-wide definition read literally:** a billing dispute flagged as a redo visit.",
+          "- **Inconsistent:** two similar happy one-off jobs got different 'reasons to book again'.",
+          "- **No code fits:** a request for a service not offered fell into 'other'.",
+          "- In several disagreements the AI was right and I had over-inferred (a recommendation read as a rebooking).\n",
+          "### c) Three AI outputs I rejected or corrected\n"]
     a01, c00 = q.get("v3:A01", (0, 0)), q.get("v3:C00", (0, 0))
     L += [
-        "1. **Themes grouped by language instead of meaning.**  \n"
-        "   *What the AI did:* the first clustering ran on the customers' own words, so romanized Hinglish reviews "
-        "clustered together whatever their reason (one 'cancellations' theme was mostly unrelated Hinglish "
-        "complaints).  \n"
-        "   *What I changed:* re-clustered every pass on each review's English labelling explanation; verbatim quotes "
-        "are still used for names and citations.  \n"
-        "   *Why it mattered:* themes now group reasons, not languages, so theme sizes and rankings are meaningful.",
-        "2. **Our own search queries inflated topics.**  \n"
-        "   *What the AI did:* YouTube comments found by topic searches (e.g. 'water purifier review', 'AC cleaning at "
-        "home') naturally talk about that topic, inflating its share.  \n"
-        "   *What I changed:* items collected by a query aimed at a theme's own topic are excluded from that theme's "
-        f"reach: water purifier {a01[0]:.1%} → {a01[1]:.1%}, DIY AC cleaning {c00[0]:.1%} → {c00[1]:.1%}.  \n"
-        "   *Why it mattered:* without it, two search-driven themes would have looked like major reasons for not "
-        "coming back.",
-        f"3. **{creators} YouTube creator replies counted as customers.**  \n"
-        "   *What the AI did:* replies written by the video's own channel were classified as customer voice.  \n"
-        "   *What I changed:* detected them by matching each comment's hashed author to the video's channel, excluded "
-        "them, and re-ran all statistics and rankings (no new AI calls).  \n"
-        "   *Why it mattered:* a creator answering on their own video is not an independent customer; shares moved by "
-        "at most 0.14 points and no top-3 changed, but the base is now clean.",
-        ""]
+        "**1. Hinglish themes grouped by language, not meaning**",
+        "- *AI did:* clustered Hinglish reviews together whatever their reason (one 'cancellations' theme was mostly "
+        "unrelated Hinglish complaints).",
+        "- *I changed:* re-clustered on each review's English labelling explanation.",
+        "- *Why:* themes must group reasons, not languages.\n",
+        "**2. Our own YouTube search queries inflated topics**",
+        "- *AI did:* counted comments found by our topic searches towards that topic.",
+        "- *I changed:* excluded them from that theme's reach: DIY AC cleaning "
+        f"{c00[0]:.1%} → {c00[1]:.1%}, water purifier {a01[0]:.1%} → {a01[1]:.1%}.",
+        "- *Why:* we chose the search terms, so they don't show how common a reason is.\n",
+        f"**3. {creators} creator replies counted as customers**",
+        "- *AI did:* classified replies written by the video's own channel as customer voice.",
+        "- *I changed:* matched hashed authors to each video's channel, excluded them, re-ran all statistics.",
+        "- *Why:* a creator replying on their own video is not a customer.\n",
+        "### d) Totals\n",
+        f"**{n_corr} corrections logged** (all in section 5). **Total AI cost ${usd:.2f}** ({runs} recorded AI runs).\n",
+        "<!-- pagebreak -->\n"]
     return "\n".join(L) + "\n"
 
 
